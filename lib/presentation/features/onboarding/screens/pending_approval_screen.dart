@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -109,7 +110,7 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
               Text(
                 'Your account is waiting for administrator approval. You will be notified once your access is confirmed.',
                 style: AppTypography.bodyLarge.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -126,7 +127,7 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
                 child: Text(
                   'Sign Out',
                   style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),

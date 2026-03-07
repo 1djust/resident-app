@@ -43,3 +43,19 @@ app.*.map.json
 /android/app/debug
 /android/app/profile
 /android/app/release
+
+# Security: Supabase credentials in launch config
+.vscode/launch.json
+
+# Debug/fix scripts containing sensitive data
+*.sql
+check_*.dart
+fix_*.dart
+fix_*.py
+debug_*.dart
+create_admin_user.dart
+seed_buildings.dart
+inspect_*.dart
+replace_colors.*
+parse_errors.dart
+test_street_creation.dart

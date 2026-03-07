@@ -91,7 +91,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
 
     await showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(isEditing ? 'Edit Street' : 'Add New Street'),
         content: Column(
           mainAxisSize: MainAxisSize.min,
@@ -103,7 +103,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
             ),
             const SizedBox(height: AppSpacing.sm),
             DropdownButtonFormField<String>(
-              value: selectedType,
+              initialValue: selectedType,
               decoration: const InputDecoration(labelText: 'Type'),
               items: types
                   .map((t) => DropdownMenuItem(value: t, child: Text(t)))
@@ -124,13 +124,13 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
               if (nameController.text.isNotEmpty) {
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
                 try {
                   if (isEditing) {
                     await _supabaseService.updateStreet(
@@ -153,6 +153,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
                     }
                   }
                   _loadStreets();
+                  if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
@@ -162,6 +163,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
                     ),
                   );
                 } catch (e) {
+                  if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Error: $e'),
@@ -183,6 +185,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
       await _supabaseService.toggleStreetStatus(id, !currentStatus);
       _loadStreets();
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.error),
       );
@@ -201,7 +204,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
 
     await showDialog(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (dialogContext) => AlertDialog(
         title: Text(isEditing ? 'Edit House Number' : 'Add House Number'),
         content: TextField(
           controller: numberController,
@@ -211,13 +214,13 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.pop(context),
+            onPressed: () => Navigator.pop(dialogContext),
             child: const Text('Cancel'),
           ),
           ElevatedButton(
             onPressed: () async {
               if (numberController.text.isNotEmpty) {
-                Navigator.pop(context);
+                Navigator.pop(dialogContext);
                 try {
                   if (isEditing) {
                     await _supabaseService.updateHouse(
@@ -231,6 +234,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
                     );
                   }
                   _loadHouses(_selectedStreetId!);
+                  if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text(
@@ -240,6 +244,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
                     ),
                   );
                 } catch (e) {
+                  if (!mounted) return;
                   ScaffoldMessenger.of(context).showSnackBar(
                     SnackBar(
                       content: Text('Error: $e'),
@@ -262,6 +267,7 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
       await _supabaseService.toggleHouseStatus(id, !currentStatus);
       _loadHouses(_selectedStreetId!);
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.error),
       );

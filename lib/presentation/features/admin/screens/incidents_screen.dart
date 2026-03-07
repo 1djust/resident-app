@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -85,7 +86,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Security Incidents'),
         backgroundColor: AppColors.adminPrimary,
@@ -202,10 +203,10 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => setState(() => _selectedSeverity = value),
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       selectedColor: _getSeverityColor(value),
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.textPrimary,
+        color: isSelected ? Colors.white : context.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
         fontSize: 12,
       ),
@@ -225,7 +226,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -248,7 +249,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
           Container(
             padding: const EdgeInsets.all(AppSpacing.sm),
             decoration: BoxDecoration(
-              color: color.withOpacity(0.1),
+              color: color.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Row(
@@ -359,7 +360,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
               Text(
                 incident['description'],
                 style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
@@ -370,13 +371,13 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
               // Footer
               Row(
                 children: [
-                  Icon(Icons.person, size: 12, color: AppColors.textTertiary),
+                  Icon(Icons.person, size: 12, color: context.colorScheme.outline),
                   const SizedBox(width: AppSpacing.xxxs),
                   Expanded(
                     child: Text(
                       incident['reported_by'],
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textTertiary,
+                        color: context.colorScheme.outline,
                         fontSize: 10,
                       ),
                       overflow: TextOverflow.ellipsis,
@@ -390,7 +391,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
               Text(
                 _formatTime(incident['created_at']),
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.textTertiary,
+                  color: context.colorScheme.outline,
                   fontSize: 10,
                 ),
               ),
@@ -677,7 +678,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
       case 'low':
         return AppColors.statusLow;
       default:
-        return AppColors.textSecondary;
+        return context.colorScheme.onSurfaceVariant;
     }
   }
 

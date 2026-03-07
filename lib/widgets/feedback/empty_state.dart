@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -24,7 +25,7 @@ class EmptyStateWidget extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final color = iconColor ?? AppColors.textTertiary;
+    final color = iconColor ?? context.colorScheme.outline;
 
     return Center(
       child: Padding(
@@ -37,10 +38,10 @@ class EmptyStateWidget extends StatelessWidget {
               width: 96,
               height: 96,
               decoration: BoxDecoration(
-                color: color.withOpacity(0.08),
+                color: color.withValues(alpha: 0.08),
                 shape: BoxShape.circle,
               ),
-              child: Icon(icon, size: 48, color: color.withOpacity(0.6)),
+              child: Icon(icon, size: 48, color: color.withValues(alpha: 0.6)),
             ),
 
             const SizedBox(height: AppSpacing.lg),
@@ -48,7 +49,7 @@ class EmptyStateWidget extends StatelessWidget {
             Text(
               title,
               style: AppTypography.titleMedium.copyWith(
-                color: AppColors.textPrimary,
+                color: context.colorScheme.onSurface,
                 fontWeight: FontWeight.w600,
               ),
               textAlign: TextAlign.center,
@@ -59,7 +60,7 @@ class EmptyStateWidget extends StatelessWidget {
               Text(
                 description,
                 style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),

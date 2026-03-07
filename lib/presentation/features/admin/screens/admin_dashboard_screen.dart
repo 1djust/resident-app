@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -197,7 +198,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
     final crossAxisCount = ResponsiveHelper.gridCrossAxisCount(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Admin Dashboard'),
         backgroundColor: AppColors.adminPrimary,
@@ -428,7 +429,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                           context,
                           icon: Icons.location_city,
                           label: 'Addresses',
-                          color: AppColors.textPrimary,
+                          color: context.colorScheme.onSurface,
                           onTap: () {
                             Navigator.push(
                               context,
@@ -542,7 +543,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                 Text(
                   subtitle,
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

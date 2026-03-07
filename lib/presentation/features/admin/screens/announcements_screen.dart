@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -101,7 +102,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
     final avgReadRate = _calculateAvgReadRate();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Announcements'),
         backgroundColor: AppColors.adminPrimary,
@@ -179,7 +180,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
             fontSize: 10,
           ),
         ),
@@ -216,8 +217,8 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: isSent
-                        ? AppColors.success.withOpacity(0.1)
-                        : AppColors.warning.withOpacity(0.1),
+                        ? AppColors.success.withValues(alpha: 0.1)
+                        : AppColors.warning.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
@@ -238,7 +239,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
             Text(
               announcement['content'],
               style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colorScheme.onSurfaceVariant,
               ),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
@@ -249,12 +250,12 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
             // Target Audience
             Row(
               children: [
-                Icon(Icons.people, size: 14, color: AppColors.textSecondary),
+                Icon(Icons.people, size: 14, color: context.colorScheme.onSurfaceVariant),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   announcement['target_audience'],
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -268,7 +269,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                 Icon(
                   isSent ? Icons.check_circle : Icons.schedule,
                   size: 14,
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
@@ -276,7 +277,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                       ? 'Sent: ${announcement['sent_date']}'
                       : 'Scheduled: ${announcement['scheduled_date']}',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -289,7 +290,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.xs),
                 decoration: BoxDecoration(
-                  color: AppColors.info.withOpacity(0.1),
+                  color: AppColors.info.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Row(

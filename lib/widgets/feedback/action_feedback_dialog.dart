@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_typography.dart';
@@ -65,7 +66,7 @@ class ActionFeedbackDialog extends StatelessWidget {
           borderRadius: BorderRadius.circular(16),
           boxShadow: [
             BoxShadow(
-              color: AppColors.textPrimary.withOpacity(0.1),
+              color: context.colorScheme.onSurface.withValues(alpha: 0.1),
               blurRadius: 16,
               offset: const Offset(0, 4),
             ),
@@ -78,7 +79,7 @@ class ActionFeedbackDialog extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: _color.withOpacity(0.1),
+                  color: _color.withValues(alpha: 0.1),
                   shape: BoxShape.circle,
                 ),
                 child: Icon(_icon, color: _color, size: 48),
@@ -87,7 +88,7 @@ class ActionFeedbackDialog extends StatelessWidget {
               Text(
                 title,
                 style: AppTypography.headlineSmall.copyWith(
-                  color: AppColors.textPrimary,
+                  color: context.colorScheme.onSurface,
                   fontWeight: FontWeight.bold,
                 ),
                 textAlign: TextAlign.center,
@@ -96,7 +97,7 @@ class ActionFeedbackDialog extends StatelessWidget {
               Text(
                 description,
                 style: AppTypography.bodyMedium.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -115,7 +116,7 @@ class ActionFeedbackDialog extends StatelessWidget {
                   child: Text(
                     secondaryButtonText!,
                     style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                     ),
                   ),

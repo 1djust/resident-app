@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -159,7 +160,7 @@ class _GuardsManagementScreenState extends State<GuardsManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Security Guards'),
         backgroundColor: AppColors.adminPrimary,
@@ -182,7 +183,7 @@ class _GuardsManagementScreenState extends State<GuardsManagementScreen> {
                 hintText: 'Search by name, email, or phone',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
-                fillColor: AppColors.background,
+                fillColor: context.theme.scaffoldBackgroundColor,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   borderSide: BorderSide.none,
@@ -252,10 +253,10 @@ class _GuardsManagementScreenState extends State<GuardsManagementScreen> {
         setState(() => _selectedFilter = value);
         _loadGuards();
       },
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       selectedColor: AppColors.adminPrimary,
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.textPrimary,
+        color: isSelected ? Colors.white : context.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
       ),
     );
@@ -283,7 +284,7 @@ class _GuardsManagementScreenState extends State<GuardsManagementScreen> {
                 CircleAvatar(
                   backgroundColor: isActive
                       ? AppColors.adminPrimary
-                      : AppColors.textTertiary,
+                      : context.colorScheme.outline,
                   child: Text(
                     (guard['full_name'] ?? 'G')[0].toUpperCase(),
                     style: const TextStyle(color: Colors.white),
@@ -301,7 +302,7 @@ class _GuardsManagementScreenState extends State<GuardsManagementScreen> {
                       Text(
                         guard['email'] ?? 'No email',
                         style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -314,7 +315,7 @@ class _GuardsManagementScreenState extends State<GuardsManagementScreen> {
                       vertical: AppSpacing.xxxs,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.warning.withOpacity(0.1),
+                      color: AppColors.warning.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Text(
@@ -332,8 +333,8 @@ class _GuardsManagementScreenState extends State<GuardsManagementScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: isActive
-                          ? AppColors.success.withOpacity(0.1)
-                          : AppColors.error.withOpacity(0.1),
+                          ? AppColors.success.withValues(alpha: 0.1)
+                          : AppColors.error.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Text(
@@ -348,21 +349,21 @@ class _GuardsManagementScreenState extends State<GuardsManagementScreen> {
             const SizedBox(height: AppSpacing.xxs),
             Row(
               children: [
-                Icon(Icons.phone, size: 16, color: AppColors.textSecondary),
+                Icon(Icons.phone, size: 16, color: context.colorScheme.onSurfaceVariant),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   guard['phone'] ?? 'No phone',
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const SizedBox(width: AppSpacing.sm),
-                Icon(Icons.badge, size: 16, color: AppColors.textSecondary),
+                Icon(Icons.badge, size: 16, color: context.colorScheme.onSurfaceVariant),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   role,
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -372,7 +373,7 @@ class _GuardsManagementScreenState extends State<GuardsManagementScreen> {
               Text(
                 'Invited ${_formatDate(createdAt)}',
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.textTertiary,
+                  color: context.colorScheme.outline,
                 ),
               ),
             ],

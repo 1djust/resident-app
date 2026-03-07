@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 import 'core/theme/app_theme.dart';
-
+import 'core/config/backend_config.dart';
 import 'core/services/supabase_service.dart';
 
 import 'presentation/features/onboarding/screens/splash_screen.dart';
@@ -28,10 +28,17 @@ void main() async {
   }
 
   // Initialize Backend Services
-  try {
-    await SupabaseService().initialize();
-  } catch (e) {
-    debugPrint('Supabase initialization failed: $e');
+  if (!BackendConfig.isConfigured) {
+    debugPrint(
+      '⚠️ Supabase not configured. '
+      'Pass --dart-define=SUPABASE_URL=... --dart-define=SUPABASE_ANON_KEY=... at build time.',
+    );
+  } else {
+    try {
+      await SupabaseService().initialize();
+    } catch (e) {
+      debugPrint('Supabase initialization failed: $e');
+    }
   }
 
   runApp(const JustInApp());

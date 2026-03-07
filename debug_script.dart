@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 void main() {
-  print('Hello World - Debug Check');
+  debugPrint('Hello World - Debug Check');
 }

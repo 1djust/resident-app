@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -246,11 +247,17 @@ class _ScanSuccessSheetState extends State<_ScanSuccessSheet> {
   Widget build(BuildContext context) {
     final name = widget.visitor['name'] ?? 'Unknown';
     final code = widget.visitor['access_code'] ?? '---';
-    final unit =
-        (widget.visitor['profiles'] != null &&
-            widget.visitor['profiles']['houses'] != null)
-        ? widget.visitor['profiles']['houses']['house_number']
-        : 'Unknown Unit';
+
+    final house = widget.visitor['profiles']?['houses'];
+    final houseNumber = house?['house_number']?.toString() ?? '';
+    final street = house?['streets'];
+    final streetName = street != null
+        ? '${street['name']} ${street['type']}'
+        : '';
+    final displayLocation = (houseNumber.isNotEmpty && streetName.isNotEmpty)
+        ? '$houseNumber, $streetName'
+        : (houseNumber.isNotEmpty ? 'Unit $houseNumber' : 'Unknown Location');
+
     final resident = widget.visitor['profiles'] != null
         ? widget.visitor['profiles']['full_name']
         : 'Unknown Resident';
@@ -277,7 +284,7 @@ class _ScanSuccessSheetState extends State<_ScanSuccessSheet> {
           Text('Valid Passcode', style: AppTypography.titleLarge),
           const SizedBox(height: 8),
           Text(
-            'Visitor for Unit $unit',
+            'Visitor for $displayLocation',
             style: AppTypography.bodyMedium.copyWith(
               color: AppColors.textSecondary,
             ),
@@ -349,9 +356,9 @@ class _ManualEntryDialogState extends State<_ManualEntryDialog> {
   }
 
   Future<void> _validateCode() async {
-    final code = _codeController.text.trim();
-    if (code.length != 6) {
-      setState(() => _error = 'Please enter a 6-digit code');
+    final code = _codeController.text.trim().toUpperCase();
+    if (code.length != 8) {
+      setState(() => _error = 'Please enter an 8-character code');
       return;
     }
 
@@ -386,7 +393,7 @@ class _ManualEntryDialogState extends State<_ManualEntryDialog> {
   @override
   Widget build(BuildContext context) {
     return Dialog(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.lg),
@@ -409,8 +416,8 @@ class _ManualEntryDialogState extends State<_ManualEntryDialog> {
             const SizedBox(height: AppSpacing.md),
             TextField(
               controller: _codeController,
-              keyboardType: TextInputType.number,
-              maxLength: 6,
+              keyboardType: TextInputType.text,
+              maxLength: 8,
               textAlign: TextAlign.center,
               style: AppTypography.displaySmall.copyWith(
                 letterSpacing: 8,
@@ -418,10 +425,12 @@ class _ManualEntryDialogState extends State<_ManualEntryDialog> {
               ),
               decoration: InputDecoration(
                 counterText: '',
-                hintText: '000000',
+                hintText: 'ABCD1234',
                 hintStyle: AppTypography.displaySmall.copyWith(
                   letterSpacing: 8,
-                  color: AppColors.textSecondary.withValues(alpha: 0.3),
+                  color: context.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.3,
+                  ),
                 ),
                 contentPadding: const EdgeInsets.symmetric(
                   vertical: AppSpacing.md,

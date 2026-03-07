@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -107,7 +108,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             Text(
               'Version 1.0.0',
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textTertiary,
+                color: context.colorScheme.outline,
               ),
             ),
           ],
@@ -170,7 +171,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         Text(
           location,
           style: AppTypography.bodyMedium.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -186,7 +187,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             title.toUpperCase(),
             style: AppTypography.labelSmall.copyWith(
               fontWeight: FontWeight.bold,
-              color: AppColors.textTertiary,
+              color: context.colorScheme.outline,
               letterSpacing: 1.2,
             ),
           ),
@@ -214,11 +215,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Container(
                   padding: const EdgeInsets.all(AppSpacing.sm),
-                  decoration: const BoxDecoration(
-                    color: AppColors.background,
+                  decoration: BoxDecoration(
+                    color: context.theme.scaffoldBackgroundColor,
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(icon, color: AppColors.textSecondary, size: 20),
+                  child: Icon(icon, color: context.colorScheme.onSurfaceVariant, size: 20),
                 ),
                 const SizedBox(width: AppSpacing.md),
                 Expanded(
@@ -230,15 +231,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         Text(
                           subtitle,
                           style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
+                            color: context.colorScheme.onSurfaceVariant,
                           ),
                         ),
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
-                  color: AppColors.textTertiary,
+                  color: context.colorScheme.outline,
                 ),
               ],
             ),

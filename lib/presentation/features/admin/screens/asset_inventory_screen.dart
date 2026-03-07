@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -103,7 +104,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
     final expiringCount = _getExpiringWarrantiesCount();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Asset Inventory'),
         backgroundColor: AppColors.adminPrimary,
@@ -199,10 +200,10 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => setState(() => _selectedCondition = value),
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       selectedColor: _getConditionColor(value),
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.textPrimary,
+        color: isSelected ? Colors.white : context.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
         fontSize: 12,
       ),
@@ -222,7 +223,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -260,7 +261,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
                     vertical: AppSpacing.xxxs,
                   ),
                   decoration: BoxDecoration(
-                    color: _getConditionColor(condition).withOpacity(0.1),
+                    color: _getConditionColor(condition).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
@@ -283,13 +284,13 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
                 Icon(
                   Icons.location_on,
                   size: 14,
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   asset['location'],
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -307,7 +308,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
                       Text(
                         'Purchase Date',
                         style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textTertiary,
+                          color: context.colorScheme.outline,
                           fontSize: 11,
                         ),
                       ),
@@ -325,7 +326,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
                       Text(
                         'Warranty Expiry',
                         style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textTertiary,
+                          color: context.colorScheme.outline,
                           fontSize: 11,
                         ),
                       ),
@@ -364,12 +365,12 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
             // Last Service
             Row(
               children: [
-                Icon(Icons.build, size: 14, color: AppColors.textSecondary),
+                Icon(Icons.build, size: 14, color: context.colorScheme.onSurfaceVariant),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   'Last serviced: ${asset['last_service']}',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -381,7 +382,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
                 padding: const EdgeInsets.all(AppSpacing.xs),
                 decoration: BoxDecoration(
                   color: (isExpired ? AppColors.error : AppColors.warning)
-                      .withOpacity(0.1),
+                      .withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                 ),
                 child: Row(
@@ -426,7 +427,7 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
       case 'poor':
         return AppColors.error;
       default:
-        return AppColors.textSecondary;
+        return context.colorScheme.onSurfaceVariant;
     }
   }
 

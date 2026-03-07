@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -102,7 +103,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
     final isTablet = ResponsiveHelper.isTablet(context);
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Billing & Collections'),
         backgroundColor: AppColors.adminPrimary,
@@ -329,7 +330,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
             leading: CircleAvatar(
               backgroundColor: _getStatusColor(
                 invoice['status'] as String,
-              ).withOpacity(0.2),
+              ).withValues(alpha: 0.2),
               child: Icon(
                 _getStatusIcon(invoice['status'] as String),
                 color: _getStatusColor(invoice['status'] as String),
@@ -343,7 +344,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
             subtitle: Text(
               'Unit ${invoice['unit']} • Due: ${invoice['due_date']}',
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colorScheme.onSurfaceVariant,
               ),
             ),
             trailing: Column(
@@ -362,7 +363,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
                   decoration: BoxDecoration(
                     color: _getStatusColor(
                       invoice['status'] as String,
-                    ).withOpacity(0.1),
+                    ).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
@@ -411,7 +412,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
       case 'overdue':
         return AppColors.statusOverdue;
       default:
-        return AppColors.textSecondary;
+        return context.colorScheme.onSurfaceVariant;
     }
   }
 

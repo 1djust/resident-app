@@ -106,6 +106,8 @@ Follow the prompts to create a new user or promote an existing one.
 
 ### Development
 - **Run App**: `flutter run`
+- **Hot Reload**: Press `r` in the terminal where the app is running to quickly view UI changes.
+- **Hot Restart**: Press `R` in the terminal where the app is running to fully restart the app and reset state.
 - **Clean Project**: `flutter clean`
 - **Check Dependencies**: `flutter pub outdated`
 
@@ -125,4 +127,13 @@ Follow the prompts to create a new user or promote an existing one.
   ```bash
   dart run create_admin_user.dart
   ```
+
+### Version Control (Git)
+When managing your codebase in a Git-integrated IDE (like VS Code), you will frequently use the **Checkout Branch** menu to switch contexts. Here is a quick reference for those options:
+
+- **Create new branch...**: Creates a brand new branch based on your *current* codebase. Use this when starting work on a new feature or bug fix to keep your main code safe.
+- **Create new branch from...**: Creates a new branch, but allows you to select a specific older branch or point in history to start from.
+- **Checkout detached...**: An advanced option that lets you inspect older versions of your code without creating a new branch. Use with caution.
+- **main (e.g., acdf21b)**: Your primary, working version of the app. Selecting this switches your current working files back to the `main` branch. The alphanumeric string (`acdf21b`) is the unique ID (hash) of the latest commit.
+- **origin/main**: This represents the remote version of the `main` branch that is stored on the server (like GitHub or GitLab).
 

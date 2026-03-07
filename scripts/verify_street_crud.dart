@@ -1,5 +1,6 @@
-import 'package:supabase/supabase.dart';
 import 'dart:io';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
 
 // Hardcoding for verification script
 const supabaseUrl = 'https://lomrnhgydbbevmtfgxiy.supabase.co';
@@ -9,7 +10,7 @@ const supabaseKey =
 Future<void> main() async {
   final client = SupabaseClient(supabaseUrl, supabaseKey);
 
-  print('--- 1. Authenticating as Admin ---');
+  stdout.writeln('--- 1. Authenticating as Admin ---');
   // 1. Authenticate as Admin
   try {
     final authResponse = await client.auth.signInWithPassword(
@@ -18,17 +19,17 @@ Future<void> main() async {
     );
 
     if (authResponse.user == null) {
-      print('Failed to login as admin.');
+      stdout.writeln('Failed to login as admin.');
       return;
     }
-    print(
+    stdout.writeln(
       'Logged in as: ${authResponse.user!.email} (${authResponse.user!.id})',
     );
 
     // 2. Create a Test Street
     final testStreetName =
         'Test Street ${DateTime.now().millisecondsSinceEpoch}';
-    print('\n--- 2. Creating Street: "$testStreetName" ---');
+    stdout.writeln('\n--- 2. Creating Street: "$testStreetName" ---');
 
     final streetData = await client
         .from('streets')
@@ -36,26 +37,26 @@ Future<void> main() async {
         .select()
         .single();
 
-    print('Street Created Successfully!');
-    print('ID: ${streetData['id']}');
-    print('Name: ${streetData['name']}');
+    stdout.writeln('Street Created Successfully!');
+    stdout.writeln('ID: ${streetData['id']}');
+    stdout.writeln('Name: ${streetData['name']}');
 
     final streetId = streetData['id'];
 
     // 3. Verify Visibility as Admin
-    print('\n--- 3. Verifying Visibility (Admin) ---');
+    stdout.writeln('\n--- 3. Verifying Visibility (Admin) ---');
     final adminStreets = await client
         .from('streets')
         .select()
         .eq('id', streetId);
     if (adminStreets.isNotEmpty) {
-      print('SUCCESS: Admin can see the new street.');
+      stdout.writeln('SUCCESS: Admin can see the new street.');
     } else {
-      print('FAILURE: Admin cannot see the new street (RLS Issue?)');
+      stdout.writeln('FAILURE: Admin cannot see the new street (RLS Issue?)');
     }
 
     // 4. Verify Visibility as Anonymous/Public (Resident View)
-    print('\n--- 4. Verifying Visibility (Public/Resident) ---');
+    stdout.writeln('\n--- 4. Verifying Visibility (Public/Resident) ---');
     // Create a NEW client without auth to simulate public/anon access
     final publicClient = SupabaseClient(supabaseUrl, supabaseKey);
 
@@ -65,20 +66,20 @@ Future<void> main() async {
         .eq('id', streetId);
 
     if (publicStreets.isNotEmpty) {
-      print('SUCCESS: Public/Resident can see the new street.');
+      stdout.writeln('SUCCESS: Public/Resident can see the new street.');
     } else {
-      print('FAILURE: Public/Resident CANNOT see the new street.');
-      print(
+      stdout.writeln('FAILURE: Public/Resident CANNOT see the new street.');
+      stdout.writeln(
         'Possible Cause: "Public can view active streets" policy is missing or restrictive.',
       );
     }
 
     // Cleanup
-    print('\n--- 5. Cleanup ---');
+    debugPrint('\n--- 5. Cleanup ---');
     await client.from('streets').delete().eq('id', streetId);
-    print('Test street deleted.');
+    debugPrint('Test street deleted.');
   } catch (e) {
-    print('\n!!! ERROR !!!');
-    print(e);
+    debugPrint('\n!!! ERROR !!!');
+    debugPrint('$e');
   }
 }

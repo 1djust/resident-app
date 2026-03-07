@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -97,7 +98,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
     final avgResponseRate = _calculateAvgResponseRate();
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Surveys'),
         backgroundColor: AppColors.adminPrimary,
@@ -132,7 +133,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
                 _buildStatItem(
                   'Completed',
                   completedCount.toString(),
-                  AppColors.textSecondary,
+                  context.colorScheme.onSurfaceVariant,
                 ),
                 _buildStatItem(
                   'Avg Response',
@@ -179,7 +180,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
             fontSize: 10,
           ),
         ),
@@ -217,8 +218,8 @@ class _SurveysScreenState extends State<SurveysScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: status == 'active'
-                        ? AppColors.success.withOpacity(0.1)
-                        : AppColors.textSecondary.withOpacity(0.1),
+                        ? AppColors.success.withValues(alpha: 0.1)
+                        : context.colorScheme.onSurfaceVariant.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
@@ -226,7 +227,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
                     style: AppTypography.labelSmall.copyWith(
                       color: status == 'active'
                           ? AppColors.success
-                          : AppColors.textSecondary,
+                          : context.colorScheme.onSurfaceVariant,
                       fontWeight: FontWeight.w600,
                       fontSize: 10,
                     ),
@@ -241,7 +242,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
             Text(
               survey['description'],
               style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colorScheme.onSurfaceVariant,
               ),
             ),
 
@@ -253,13 +254,13 @@ class _SurveysScreenState extends State<SurveysScreen> {
                 Icon(
                   Icons.calendar_today,
                   size: 14,
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   '${survey['created_date']} - ${survey['end_date']}',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -294,7 +295,7 @@ class _SurveysScreenState extends State<SurveysScreen> {
                   borderRadius: BorderRadius.circular(AppRadius.sm),
                   child: LinearProgressIndicator(
                     value: responseRate / 100,
-                    backgroundColor: AppColors.background,
+                    backgroundColor: context.theme.scaffoldBackgroundColor,
                     color: AppColors.adminPrimary,
                     minHeight: 6,
                   ),
@@ -384,7 +385,7 @@ class _SurveyBuilderScreenState extends State<SurveyBuilderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Survey Builder'),
         backgroundColor: AppColors.adminPrimary,
@@ -500,7 +501,7 @@ class _SurveyBuilderScreenState extends State<SurveyBuilderScreen> {
                   child: Text(
                     'No questions added yet',
                     style: AppTypography.bodyMedium.copyWith(
-                      color: AppColors.textTertiary,
+                      color: context.colorScheme.outline,
                     ),
                   ),
                 ),
@@ -520,7 +521,7 @@ class _SurveyBuilderScreenState extends State<SurveyBuilderScreen> {
           color: AppColors.surface,
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.05),
+              color: Colors.black.withValues(alpha: 0.05),
               blurRadius: 10,
               offset: const Offset(0, -2),
             ),
@@ -567,7 +568,7 @@ class _SurveyBuilderScreenState extends State<SurveyBuilderScreen> {
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: AppColors.adminPrimary.withOpacity(0.1),
+                    color: AppColors.adminPrimary.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(

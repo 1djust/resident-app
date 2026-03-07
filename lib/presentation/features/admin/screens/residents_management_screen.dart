@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import 'dart:io';
 import 'package:csv/csv.dart';
@@ -117,7 +118,7 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Residents'),
         backgroundColor: AppColors.adminPrimary,
@@ -172,6 +173,7 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
                   XFile(path),
                 ], text: 'Residents List Export');
               } catch (e) {
+                if (!context.mounted) return;
                 ScaffoldMessenger.of(context).showSnackBar(
                   SnackBar(
                     content: Text('Error exporting CSV: $e'),
@@ -205,7 +207,7 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
                 hintText: 'Search by name, email, or phone',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
-                fillColor: AppColors.background,
+                fillColor: context.theme.scaffoldBackgroundColor,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   borderSide: BorderSide.none,
@@ -290,7 +292,7 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
                 _buildStatItem(
                   'Filtered',
                   '${_filteredResidents.length}',
-                  AppColors.textSecondary,
+                  context.colorScheme.onSurfaceVariant,
                 ),
               ],
             ),
@@ -335,10 +337,10 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => onSelected(value),
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       selectedColor: AppColors.adminPrimary,
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.textPrimary,
+        color: isSelected ? Colors.white : context.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
         fontSize: 12,
       ),
@@ -358,7 +360,7 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -397,7 +399,7 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
                   CircleAvatar(
                     backgroundColor: isActive
                         ? AppColors.adminPrimary
-                        : AppColors.textTertiary,
+                        : context.colorScheme.outline,
                     child: Text(
                       (resident['full_name'] ?? 'R')[0].toUpperCase(),
                       style: const TextStyle(color: Colors.white),
@@ -423,8 +425,8 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
                               ),
                               decoration: BoxDecoration(
                                 color: isActive
-                                    ? AppColors.success.withOpacity(0.1)
-                                    : AppColors.error.withOpacity(0.1),
+                                    ? AppColors.success.withValues(alpha: 0.1)
+                                    : AppColors.error.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.sm,
                                 ),
@@ -444,7 +446,7 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
                         Text(
                           '$houseNumber, $streetName',
                           style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
+                            color: context.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -455,23 +457,23 @@ class _ResidentsManagementScreenState extends State<ResidentsManagementScreen> {
               const SizedBox(height: AppSpacing.xs),
               Row(
                 children: [
-                  Icon(Icons.email, size: 14, color: AppColors.textSecondary),
+                  Icon(Icons.email, size: 14, color: context.colorScheme.onSurfaceVariant),
                   const SizedBox(width: AppSpacing.xxxs),
                   Expanded(
                     child: Text(
                       resident['email'] ?? 'No email',
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
                   const SizedBox(width: AppSpacing.sm),
-                  Icon(Icons.phone, size: 14, color: AppColors.textSecondary),
+                  Icon(Icons.phone, size: 14, color: context.colorScheme.onSurfaceVariant),
                   const SizedBox(width: AppSpacing.xxxs),
                   Text(
                     resident['phone'] ?? 'No phone',
                     style: AppTypography.labelSmall.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],

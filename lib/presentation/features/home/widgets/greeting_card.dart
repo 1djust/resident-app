@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -36,7 +37,7 @@ class GreetingCard extends StatelessWidget {
               Text(
                 'Good morning,',
                 style: AppTypography.bodyLarge.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
               ),
               Text(
@@ -49,7 +50,7 @@ class GreetingCard extends StatelessWidget {
               Text(
                 date,
                 style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textTertiary,
+                  color: context.colorScheme.outline,
                 ),
               ),
             ],
@@ -66,7 +67,7 @@ class GreetingCard extends StatelessWidget {
               Text(
                 weather,
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
               ),
             ],

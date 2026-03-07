@@ -120,7 +120,7 @@ class BookingsCarousel extends StatelessWidget {
                       color: AppColors.surfaceVariant,
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.sports_tennis_rounded,
                       color: AppColors.textSecondary,
                       size: 20,

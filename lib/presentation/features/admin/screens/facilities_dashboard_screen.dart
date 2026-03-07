@@ -1,11 +1,11 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/utils/responsive_helper.dart';
-import 'amenities_config_screen.dart';
 import 'maintenance_scheduler_screen.dart';
-import 'asset_inventory_screen.dart';
+import 'service_providers_management_screen.dart';
 
 class FacilitiesDashboardScreen extends StatelessWidget {
   const FacilitiesDashboardScreen({super.key});
@@ -13,7 +13,7 @@ class FacilitiesDashboardScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Facilities Management'),
         backgroundColor: AppColors.adminPrimary,
@@ -25,8 +25,24 @@ class FacilitiesDashboardScreen extends StatelessWidget {
           crossAxisCount: ResponsiveHelper.dashboardGridCols(context),
           crossAxisSpacing: AppSpacing.md,
           mainAxisSpacing: AppSpacing.md,
+          childAspectRatio: 0.55, // Adjusted to fix remaining bottom overflow
           children: [
             _buildModuleCard(
+              context,
+              icon: Icons.engineering,
+              title: 'Maintenance Traders',
+              subtitle: 'Manage onboarded trades',
+              color: Colors.deepPurple,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => const ServiceProvidersManagementScreen(),
+                  ),
+                );
+              },
+            ),
+            /* _buildModuleCard(
               context,
               icon: Icons.location_city,
               title: 'Amenities',
@@ -40,7 +56,7 @@ class FacilitiesDashboardScreen extends StatelessWidget {
                   ),
                 );
               },
-            ),
+            ), */
             _buildModuleCard(
               context,
               icon: Icons.build_circle,
@@ -56,7 +72,7 @@ class FacilitiesDashboardScreen extends StatelessWidget {
                 );
               },
             ),
-            _buildModuleCard(
+            /* _buildModuleCard(
               context,
               icon: Icons.inventory,
               title: 'Asset Inventory',
@@ -70,7 +86,7 @@ class FacilitiesDashboardScreen extends StatelessWidget {
                   ),
                 );
               },
-            ),
+            ), */
           ],
         ),
       ),
@@ -97,7 +113,7 @@ class FacilitiesDashboardScreen extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.all(AppSpacing.md),
                 decoration: BoxDecoration(
-                  color: color.withOpacity(0.1),
+                  color: color.withValues(alpha: 0.1),
                   borderRadius: BorderRadius.circular(AppRadius.lg),
                 ),
                 child: Icon(icon, size: 48, color: color),
@@ -114,7 +130,7 @@ class FacilitiesDashboardScreen extends StatelessWidget {
               Text(
                 subtitle,
                 style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),

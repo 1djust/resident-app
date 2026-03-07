@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -158,7 +159,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Invoices'),
         backgroundColor: AppColors.adminPrimary,
@@ -183,7 +184,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 hintText: 'Search by invoice #, resident, or unit',
                 prefixIcon: const Icon(Icons.search),
                 filled: true,
-                fillColor: AppColors.background,
+                fillColor: context.theme.scaffoldBackgroundColor,
                 border: OutlineInputBorder(
                   borderRadius: BorderRadius.circular(AppRadius.md),
                   borderSide: BorderSide.none,
@@ -270,10 +271,10 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       onSelected: (_) {
         setState(() => _selectedFilter = value);
       },
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       selectedColor: AppColors.adminPrimary,
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.textPrimary,
+        color: isSelected ? Colors.white : context.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
         fontSize: 12,
       ),
@@ -293,7 +294,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -328,7 +329,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                       Text(
                         '${invoice['resident_name']} • Unit ${invoice['unit']}',
                         style: AppTypography.bodySmall.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.colorScheme.onSurfaceVariant,
                         ),
                       ),
                     ],
@@ -340,7 +341,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     vertical: AppSpacing.xxxs,
                   ),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(status).withOpacity(0.1),
+                    color: _getStatusColor(status).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
@@ -361,7 +362,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 Icon(
                   Icons.calendar_today,
                   size: 14,
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
@@ -369,7 +370,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                   style: AppTypography.labelSmall.copyWith(
                     color: isOverdue
                         ? AppColors.error
-                        : AppColors.textSecondary,
+                        : context.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const Spacer(),
@@ -445,7 +446,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       case 'overdue':
         return AppColors.statusOverdue;
       default:
-        return AppColors.textSecondary;
+        return context.colorScheme.onSurfaceVariant;
     }
   }
 }

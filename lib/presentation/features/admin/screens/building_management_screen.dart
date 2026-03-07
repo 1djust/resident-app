@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -195,7 +196,7 @@ class _BuildingManagementScreenState extends State<BuildingManagementScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Manage Buildings'),
         backgroundColor: AppColors.adminPrimary,
@@ -213,16 +214,16 @@ class _BuildingManagementScreenState extends State<BuildingManagementScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.apartment,
                     size: 64,
-                    color: AppColors.textTertiary,
+                    color: context.colorScheme.outline,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     'No buildings found',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.colorScheme.onSurfaceVariant,
                     ),
                   ),
                   const SizedBox(height: AppSpacing.sm),
@@ -257,7 +258,7 @@ class _BuildingManagementScreenState extends State<BuildingManagementScreen> {
                       children: [
                         IconButton(
                           icon: const Icon(Icons.edit, size: 20),
-                          color: AppColors.textSecondary,
+                          color: context.colorScheme.onSurfaceVariant,
                           onPressed: () => _editBuilding(building),
                         ),
                         IconButton(

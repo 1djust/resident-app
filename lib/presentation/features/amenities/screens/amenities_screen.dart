@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -91,7 +92,7 @@ class _AmenitiesScreenState extends State<AmenitiesScreen> {
                 child: Text(
                   _categories[index],
                   style: AppTypography.labelMedium.copyWith(
-                    color: isSelected ? Colors.white : AppColors.textSecondary,
+                    color: isSelected ? Colors.white : context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),

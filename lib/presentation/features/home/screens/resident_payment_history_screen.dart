@@ -1,7 +1,7 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:intl/intl.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../widgets/cards/app_card.dart';
@@ -45,13 +45,13 @@ class _ResidentPaymentHistoryScreenState
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(title: const Text('Payment History'), centerTitle: true),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _paymentsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(child: CircularProgressIndicator());
+            return Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -61,19 +61,19 @@ class _ResidentPaymentHistoryScreenState
           final payments = snapshot.data ?? [];
 
           if (payments.isEmpty) {
-            return const Center(
+            return Center(
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Icon(
                     Icons.receipt_long_outlined,
                     size: 48,
-                    color: AppColors.textTertiary,
+                    color: context.colorScheme.outline,
                   ),
-                  SizedBox(height: AppSpacing.md),
+                  const SizedBox(height: AppSpacing.md),
                   Text(
                     'No payment history found',
-                    style: TextStyle(color: AppColors.textSecondary),
+                    style: TextStyle(color: context.colorScheme.onSurfaceVariant),
                   ),
                 ],
               ),
@@ -119,7 +119,7 @@ class _ResidentPaymentHistoryScreenState
                           ? DateFormat('MMM d, yyyy • h:mm a').format(date)
                           : 'Unknown Date',
                       style: AppTypography.bodySmall.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],

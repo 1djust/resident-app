@@ -1,9 +1,9 @@
-import 'package:supabase/supabase.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'lib/core/config/backend_config.dart';
-import 'dart:io';
 
 Future<void> main() async {
-  print('--- Apply SQL Fixes ---');
+  debugPrint('--- Apply SQL Fixes ---');
 
   // Initialize Supabase Client
   // Note: We cannot execute raw SQL via the client easily without a function.
@@ -23,7 +23,7 @@ Future<void> main() async {
 
   try {
     // Try to create a dummy street to verify write access and subsequent read
-    print('Attempting to create a test street...');
+    debugPrint('Attempting to create a test street...');
     // We need to be authenticated as admin to create streets usually.
     // But this script runs as Anon. This might fail if RLS enforces auth.
     // Let's prompt for admin credentials to sign in first.
@@ -37,36 +37,36 @@ Future<void> main() async {
         email: 'admin@test.com',
         password: 'password123',
       );
-      print('Signed in as admin@test.com');
+      debugPrint('Signed in as admin@test.com');
     } catch (e) {
-      print('Failed to sign in as admin: $e');
-      print('Proceeding as Anon (might fail)...');
+      debugPrint('Failed to sign in as admin: $e');
+      debugPrint('Proceeding as Anon (might fail)...');
     }
 
     final testStreetName =
         'Test Street ${DateTime.now().millisecondsSinceEpoch}';
 
-    print('Inserting street: $testStreetName');
+    debugPrint('Inserting street: $testStreetName');
     await supabase.from('streets').insert({
       'name': testStreetName,
       'type': 'Road',
       'is_active': true,
     });
-    print('Insert successful.');
+    debugPrint('Insert successful.');
 
     // Now try to read it back
-    print('Reading back streets...');
+    debugPrint('Reading back streets...');
     final streets = await supabase
         .from('streets')
         .select()
         .eq('name', testStreetName);
 
     if (streets.isNotEmpty) {
-      print('SUCCESS! New street found: ${streets.first}');
+      debugPrint('SUCCESS! New street found: ${streets.first}');
     } else {
-      print('FAILURE: Inserted street not found. RLS likely blocking read.');
+      debugPrint('FAILURE: Inserted street not found. RLS likely blocking read.');
     }
   } catch (e) {
-    print('Error: $e');
+    debugPrint('Error: $e');
   }
 }

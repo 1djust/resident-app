@@ -1,0 +1,4 @@
+﻿Analyzing resident-app...                                       
+
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\presentation\features\admin\screens\residents_management_screen.dart:177:38 - use_build_context_synchronously
+

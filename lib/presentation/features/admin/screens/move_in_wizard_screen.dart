@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -124,7 +125,7 @@ class _MoveInWizardScreenState extends State<MoveInWizardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('New Resident Move-In'),
         backgroundColor: AppColors.adminPrimary,
@@ -155,7 +156,7 @@ class _MoveInWizardScreenState extends State<MoveInWizardScreen> {
               content: Column(
                 children: [
                   DropdownButtonFormField<String>(
-                    value: _selectedStreetId,
+                    initialValue: _selectedStreetId,
                     decoration: const InputDecoration(
                       labelText: 'Street',
                       prefixIcon: Icon(Icons.edit_road),
@@ -177,7 +178,7 @@ class _MoveInWizardScreenState extends State<MoveInWizardScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   DropdownButtonFormField<String>(
-                    value: _selectedHouseId,
+                    initialValue: _selectedHouseId,
                     decoration: const InputDecoration(
                       labelText: 'House Number',
                       prefixIcon: Icon(Icons.home),
@@ -357,7 +358,7 @@ class _MoveInWizardScreenState extends State<MoveInWizardScreen> {
       ),
       child: Row(
         children: [
-          Icon(icon, color: AppColors.textSecondary),
+          Icon(icon, color: context.colorScheme.onSurfaceVariant),
           const SizedBox(width: AppSpacing.sm),
           Expanded(child: Text(label)),
           TextButton.icon(
@@ -382,7 +383,7 @@ class _MoveInWizardScreenState extends State<MoveInWizardScreen> {
             child: Text(
               '$label:',
               style: AppTypography.labelMedium.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colorScheme.onSurfaceVariant,
               ),
             ),
           ),

@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -6,9 +7,6 @@ import '../../../../core/theme/app_spacing.dart';
 
 import 'login_screen.dart';
 import '../../guard/screens/guard_login_screen.dart';
-import '../../../layout/main_layout.dart';
-import '../../admin/screens/admin_dashboard_screen.dart';
-import '../../../../core/services/supabase_service.dart';
 
 class RoleSelectionScreen extends StatefulWidget {
   const RoleSelectionScreen({super.key});
@@ -114,46 +112,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                           },
                         ),
                       ),
-                      const Spacer(),
-                      // Dev Helper
-                      Center(
-                        child: TextButton(
-                          onPressed: () async {
-                            try {
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                const SnackBar(
-                                  content: Text('Creating Admin...'),
-                                ),
-                              );
-
-                              await SupabaseService().createAdminUser();
-
-                              // Create separate function or use direct navigation
-                              if (context.mounted) {
-                                Navigator.of(context).pushAndRemoveUntil(
-                                  MaterialPageRoute(
-                                    builder: (context) =>
-                                        const AdminDashboardScreen(),
-                                  ),
-                                  (route) => false,
-                                );
-                              }
-                            } catch (e) {
-                              if (context.mounted) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Error: $e')),
-                                );
-                              }
-                            }
-                          },
-                          child: Text(
-                            'Dev: Create & Login Admin',
-                            style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.textTertiary,
-                            ),
-                          ),
-                        ),
-                      ),
+                      const SizedBox(height: AppSpacing.lg),
                     ],
                   ),
                 ),
@@ -216,7 +175,7 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                     Text(
                       subtitle,
                       style: AppTypography.bodyMedium.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colorScheme.onSurfaceVariant,
                       ),
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,

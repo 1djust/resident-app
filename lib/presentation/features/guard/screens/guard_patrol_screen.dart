@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -114,7 +115,7 @@ class GuardPatrolScreen extends StatelessWidget {
                           Text(
                             'Scan NFC tag or QR code to verify',
                             style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.textSecondary,
+                              color: context.colorScheme.onSurfaceVariant,
                             ),
                           ),
                           const SizedBox(height: AppSpacing.md),

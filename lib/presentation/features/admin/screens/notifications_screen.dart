@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -46,7 +47,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Notifications'),
         backgroundColor: AppColors.adminPrimary,
@@ -66,11 +67,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
           final notifications = snapshot.data!;
 
           if (notifications.isEmpty) {
-            return const EmptyStateWidget(
+            return EmptyStateWidget(
               icon: Icons.notifications_none,
               title: 'No Notifications',
               description: 'You are all caught up!',
-              iconColor: AppColors.textSecondary,
+              iconColor: context.colorScheme.onSurfaceVariant,
             );
           }
 
@@ -106,7 +107,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
         _deleteNotification(notification['id']);
       },
       child: Card(
-        color: isRead ? AppColors.surface : AppColors.background,
+        color: isRead ? AppColors.surface : context.theme.scaffoldBackgroundColor,
         elevation: isRead ? 0 : 2,
         child: InkWell(
           onTap: () async {
@@ -150,7 +151,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                           ],
                           IconButton(
                             icon: const Icon(Icons.delete_outline, size: 20),
-                            color: AppColors.textTertiary,
+                            color: context.colorScheme.outline,
                             onPressed: () =>
                                 _deleteNotification(notification['id']),
                           ),
@@ -161,15 +162,15 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                         notification['message'],
                         style: AppTypography.bodyMedium.copyWith(
                           color: isRead
-                              ? AppColors.textSecondary
-                              : AppColors.textPrimary,
+                              ? context.colorScheme.onSurfaceVariant
+                              : context.colorScheme.onSurface,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xs),
                       Text(
                         _formatTime(notification['created_at']),
                         style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textTertiary,
+                          color: context.colorScheme.outline,
                         ),
                       ),
                     ],

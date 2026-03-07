@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -129,7 +130,7 @@ class _VisitorsScreenState extends State<VisitorsScreen> {
       margin: const EdgeInsets.all(AppSpacing.lg),
       padding: const EdgeInsets.all(4),
       decoration: BoxDecoration(
-        color: AppColors.background,
+        color: context.theme.scaffoldBackgroundColor,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(color: AppColors.outline),
       ),
@@ -295,7 +296,7 @@ class _VisitorsScreenState extends State<VisitorsScreen> {
 
   Widget _buildHistory() {
     return FutureBuilder<List<Map<String, dynamic>>>(
-      future: SupabaseService().getVisitors(status: 'history'),
+      future: SupabaseService().getVisitors(status: 'checked_out'),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -393,7 +394,7 @@ class _VisitorsScreenState extends State<VisitorsScreen> {
                 Text(
                   status,
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (showAction) ...[

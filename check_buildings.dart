@@ -1,8 +1,9 @@
-import 'package:supabase/supabase.dart';
+import 'dart:io';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import 'lib/core/config/backend_config.dart';
 
 void main() async {
-  print('--- Checking Buildings Schema ---');
+  stdout.writeln('--- Checking Buildings Schema ---');
 
   // Initialize client
   final supabase = SupabaseClient(
@@ -12,15 +13,15 @@ void main() async {
   );
 
   try {
-    print('Checking for "buildings" table...');
+    stdout.writeln('Checking for "buildings" table...');
     // Try to select 1 row from buildings
     final response = await supabase.from('buildings').select().limit(1);
-    print('✅ "buildings" table exists.');
-    print('Sample data: $response');
+    stdout.writeln('✅ "buildings" table exists.');
+    stdout.writeln('Sample data: $response');
   } catch (e) {
-    print('❌ "buildings" table check failed.');
-    print('Error: $e');
-    print(
+    stdout.writeln('❌ "buildings" table check failed.');
+    stdout.writeln('Error: $e');
+    stdout.writeln(
       '\nNOTE: If this failed with 404/PGRST204, the table does not exist.',
     );
   }

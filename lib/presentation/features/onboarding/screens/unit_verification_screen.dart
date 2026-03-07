@@ -13,12 +13,16 @@ class UnitVerificationScreen extends StatefulWidget {
   final String? firstName;
   final String? lastName;
   final String? phone;
+  final String? userId;
+  final String? email;
 
   const UnitVerificationScreen({
     super.key,
     this.firstName,
     this.lastName,
     this.phone,
+    this.userId,
+    this.email,
   });
 
   @override
@@ -94,12 +98,16 @@ class _UnitVerificationScreenState extends State<UnitVerificationScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await SupabaseService().createProfile({
-        'full_name': _nameController.text.trim(),
-        'house_id': _selectedHouseId, // Save house_id relation
-        'role': 'resident', // Explicitly set role
-        if (widget.phone != null) 'phone': widget.phone, // Save phone number
-      });
+      await SupabaseService().createProfile(
+        {
+          'full_name': _nameController.text.trim(),
+          'house_id': _selectedHouseId, // Save house_id relation
+          'role': 'resident', // Explicitly set role
+          if (widget.phone != null) 'phone': widget.phone, // Save phone number
+        },
+        userId: widget.userId,
+        email: widget.email,
+      );
 
       // Create notification for admins
       await SupabaseService().createNotification(
@@ -199,7 +207,7 @@ class _UnitVerificationScreenState extends State<UnitVerificationScreen> {
                             vertical: AppSpacing.md,
                           ),
                         ),
-                        value: _selectedStreetId,
+                        initialValue: _selectedStreetId,
                         items: _streets.map((street) {
                           return DropdownMenuItem<String>(
                             value: street['id'],
@@ -230,7 +238,7 @@ class _UnitVerificationScreenState extends State<UnitVerificationScreen> {
                             vertical: AppSpacing.md,
                           ),
                         ),
-                        value: _selectedHouseId,
+                        initialValue: _selectedHouseId,
                         // Disable if no street selected or loading houses
                         items: _selectedStreetId == null || _isLoadingHouses
                             ? []

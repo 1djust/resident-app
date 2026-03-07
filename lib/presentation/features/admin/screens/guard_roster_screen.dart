@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -104,7 +105,7 @@ class _GuardRosterScreenState extends State<GuardRosterScreen> {
     final weekEnd = _selectedWeekStart.add(const Duration(days: 6));
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Guard Roster'),
         backgroundColor: AppColors.adminPrimary,
@@ -197,7 +198,7 @@ class _GuardRosterScreenState extends State<GuardRosterScreen> {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -212,7 +213,7 @@ class _GuardRosterScreenState extends State<GuardRosterScreen> {
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      color: isToday ? AppColors.adminPrimary.withOpacity(0.05) : null,
+      color: isToday ? AppColors.adminPrimary.withValues(alpha: 0.05) : null,
       child: Padding(
         padding: const EdgeInsets.all(AppSpacing.sm),
         child: Column(
@@ -232,14 +233,14 @@ class _GuardRosterScreenState extends State<GuardRosterScreen> {
                 Text(
                   _formatDate(dayDate),
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 const Spacer(),
                 Text(
                   '${dayShifts.length} shifts',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textTertiary,
+                    color: context.colorScheme.outline,
                   ),
                 ),
               ],
@@ -250,7 +251,7 @@ class _GuardRosterScreenState extends State<GuardRosterScreen> {
               Text(
                 'No shifts scheduled',
                 style: AppTypography.bodySmall.copyWith(
-                  color: AppColors.textTertiary,
+                  color: context.colorScheme.outline,
                   fontStyle: FontStyle.italic,
                 ),
               ),
@@ -279,7 +280,7 @@ class _GuardRosterScreenState extends State<GuardRosterScreen> {
         vertical: AppSpacing.xs,
       ),
       decoration: BoxDecoration(
-        color: _getShiftTypeColor(shiftType).withOpacity(0.1),
+        color: _getShiftTypeColor(shiftType).withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(AppRadius.md),
         border: Border.all(color: _getShiftTypeColor(shiftType), width: 1),
       ),
@@ -297,12 +298,12 @@ class _GuardRosterScreenState extends State<GuardRosterScreen> {
           Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(Icons.schedule, size: 12, color: AppColors.textSecondary),
+              Icon(Icons.schedule, size: 12, color: context.colorScheme.onSurfaceVariant),
               const SizedBox(width: AppSpacing.xxxs),
               Text(
                 '${shift['start_time']} - ${shift['end_time']}',
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                   fontSize: 11,
                 ),
               ),
@@ -327,7 +328,7 @@ class _GuardRosterScreenState extends State<GuardRosterScreen> {
       case 'night':
         return AppColors.statusMedium;
       default:
-        return AppColors.textSecondary;
+        return context.colorScheme.onSurfaceVariant;
     }
   }
 

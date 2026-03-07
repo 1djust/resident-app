@@ -1,5 +1,5 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
-import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/theme/app_spacing.dart';
 
@@ -51,7 +51,7 @@ class ActivityFeedItem extends StatelessWidget {
                     Text(
                       time,
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textTertiary,
+                        color: context.colorScheme.outline,
                       ),
                     ),
                   ],
@@ -60,7 +60,7 @@ class ActivityFeedItem extends StatelessWidget {
                 Text(
                   description,
                   style: AppTypography.bodySmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],

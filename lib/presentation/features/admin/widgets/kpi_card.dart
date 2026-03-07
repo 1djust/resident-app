@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -34,7 +35,7 @@ class KPICard extends StatelessWidget {
       elevation: 0,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        side: BorderSide(color: AppColors.outline.withOpacity(0.1)),
+        side: BorderSide(color: AppColors.outline.withValues(alpha: 0.1)),
       ),
       child: InkWell(
         onTap: onTap,
@@ -51,14 +52,14 @@ class KPICard extends StatelessWidget {
                     child: Text(
                       title,
                       style: AppTypography.labelMedium.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ),
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.xxs),
                     decoration: BoxDecoration(
-                      color: (iconColor ?? AppColors.adminPrimary).withOpacity(
+                      color: (iconColor ?? AppColors.adminPrimary).withValues(alpha: 
                         0.1,
                       ),
                       borderRadius: BorderRadius.circular(AppRadius.md),
@@ -110,7 +111,7 @@ class KPICard extends StatelessWidget {
                       Text(
                         subtitle!,
                         style: AppTypography.labelSmall.copyWith(
-                          color: AppColors.textTertiary,
+                          color: context.colorScheme.outline,
                         ),
                       ),
                     ],

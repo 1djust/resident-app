@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -210,19 +211,19 @@ class GlobalSearchOverlay extends SearchDelegate<String> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.search_off, size: 64, color: AppColors.textTertiary),
+            Icon(Icons.search_off, size: 64, color: context.colorScheme.outline),
             const SizedBox(height: AppSpacing.sm),
             Text(
               'No results for "$query"',
               style: AppTypography.titleMedium.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: AppSpacing.xxs),
             Text(
               'Try searching for residents, billing, security...',
               style: AppTypography.bodySmall.copyWith(
-                color: AppColors.textTertiary,
+                color: context.colorScheme.outline,
               ),
             ),
           ],
@@ -249,7 +250,7 @@ class GlobalSearchOverlay extends SearchDelegate<String> {
             child: Text(
               'ALL MODULES',
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textTertiary,
+                color: context.colorScheme.outline,
                 fontWeight: FontWeight.w600,
                 letterSpacing: 1.2,
               ),
@@ -286,7 +287,7 @@ class _SearchResultTile extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: item.color.withOpacity(0.1),
+          color: item.color.withValues(alpha: 0.1),
           borderRadius: BorderRadius.circular(AppRadius.md),
         ),
         child: Icon(item.icon, color: item.color, size: 22),
@@ -297,12 +298,12 @@ class _SearchResultTile extends StatelessWidget {
       ),
       subtitle: Text(
         item.subtitle,
-        style: AppTypography.bodySmall.copyWith(color: AppColors.textSecondary),
+        style: AppTypography.bodySmall.copyWith(color: context.colorScheme.onSurfaceVariant),
       ),
       trailing: Icon(
         Icons.arrow_forward_ios,
         size: 14,
-        color: AppColors.textTertiary,
+        color: context.colorScheme.outline,
       ),
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(AppRadius.md),

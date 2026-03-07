@@ -1,8 +1,9 @@
-import 'package:supabase/supabase.dart';
-import '../lib/core/config/backend_config.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
+import 'package:just_in/core/config/backend_config.dart';
 
 Future<void> main() async {
-  print('Initializing Supabase...');
+  debugPrint('Initializing Supabase...');
   final client = SupabaseClient(
     BackendConfig.supabaseUrl,
     BackendConfig.supabaseAnonKey,
@@ -16,7 +17,7 @@ Future<void> main() async {
     {'name': 'Sunset', 'type': 'Boulevard'},
   ];
 
-  print('Seeding Streets...');
+  debugPrint('Seeding Streets...');
   for (final street in streets) {
     try {
       // Check if exists
@@ -33,17 +34,17 @@ Future<void> main() async {
           'type': street['type'],
           'is_active': true,
         });
-        print('Created ${street['name']} ${street['type']}');
+        debugPrint('Created ${street['name']} ${street['type']}');
       } else {
-        print('Skipped ${street['name']} ${street['type']} (Exists)');
+        debugPrint('Skipped ${street['name']} ${street['type']} (Exists)');
       }
     } catch (e) {
-      print('Error processing street ${street['name']}: $e');
+      debugPrint('Error processing street ${street['name']}: $e');
     }
   }
 
   // 2. Create Houses
-  print('\nSeeding Houses...');
+  debugPrint('\nSeeding Houses...');
   final streetRecords = await client.from('streets').select();
 
   for (final street in streetRecords) {
@@ -71,13 +72,13 @@ Future<void> main() async {
             'house_number': number,
             'is_active': true,
           });
-          print('Created $number on $streetName');
+          debugPrint('Created $number on $streetName');
         }
       } catch (e) {
-        print('Error processing house $number on $streetName: $e');
+        debugPrint('Error processing house $number on $streetName: $e');
       }
     }
   }
 
-  print('\nSeeding Complete!');
+  debugPrint('\nSeeding Complete!');
 }

@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -64,7 +65,7 @@ class _ResidentDetailScreenState extends State<ResidentDetailScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: Text(_resident?['full_name'] ?? 'Resident Details'),
         backgroundColor: AppColors.adminPrimary,
@@ -134,7 +135,7 @@ class _ResidentDetailScreenState extends State<ResidentDetailScreen>
                   radius: 50,
                   backgroundColor: isActive
                       ? AppColors.adminPrimary
-                      : AppColors.textTertiary,
+                      : context.colorScheme.outline,
                   child: Text(
                     (_resident!['full_name'] ?? 'R')[0].toUpperCase(),
                     style: const TextStyle(color: Colors.white, fontSize: 36),
@@ -153,8 +154,8 @@ class _ResidentDetailScreenState extends State<ResidentDetailScreen>
                   ),
                   decoration: BoxDecoration(
                     color: isActive
-                        ? AppColors.success.withOpacity(0.1)
-                        : AppColors.error.withOpacity(0.1),
+                        ? AppColors.success.withValues(alpha: 0.1)
+                        : AppColors.error.withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
@@ -360,19 +361,19 @@ class _ResidentDetailScreenState extends State<ResidentDetailScreen>
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(icon, size: 64, color: AppColors.textTertiary),
+          Icon(icon, size: 64, color: context.colorScheme.outline),
           const SizedBox(height: AppSpacing.sm),
           Text(
             title,
             style: AppTypography.titleMedium.copyWith(
-              color: AppColors.textSecondary,
+              color: context.colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppSpacing.xxs),
           Text(
             'Feature coming soon',
             style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textTertiary,
+              color: context.colorScheme.outline,
             ),
           ),
         ],
@@ -414,7 +415,7 @@ class _ResidentDetailScreenState extends State<ResidentDetailScreen>
                 Text(
                   label,
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 Text(value, style: AppTypography.bodyMedium),

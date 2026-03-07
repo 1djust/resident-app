@@ -1,9 +1,9 @@
-import 'package:supabase/supabase.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
 import 'lib/core/config/backend_config.dart';
-import 'dart:io';
 
 Future<void> main() async {
-  print('--- Inspect Streets and Houses ---');
+  debugPrint('--- Inspect Streets and Houses ---');
 
   // Initialize Supabase Client
   final supabase = SupabaseClient(
@@ -13,15 +13,15 @@ Future<void> main() async {
 
   try {
     // 1. Fetch Streets (All)
-    print('\nFetching all streets (without RLS constraint for Anon Key)...');
+    debugPrint('\nFetching all streets (without RLS constraint for Anon Key)...');
     final streets = await supabase.from('streets').select().order('created_at');
 
     if (streets.isEmpty) {
-      print('No streets found.');
+      debugPrint('No streets found.');
     } else {
-      print('Found ${streets.length} streets:');
+      debugPrint('Found ${streets.length} streets:');
       for (final street in streets) {
-        print(
+        debugPrint(
           '- [${street['is_active'] ? 'ACTIVE' : 'INACTIVE'}] ${street['name']} ${street['type']} (ID: ${street['id']})',
         );
       }
@@ -30,7 +30,7 @@ Future<void> main() async {
     // 2. Fetch Houses for the first street (if any)
     if (streets.isNotEmpty) {
       final firstStreetId = streets.first['id'];
-      print('\nFetching houses for first street ID: $firstStreetId ...');
+      debugPrint('\nFetching houses for first street ID: $firstStreetId ...');
       final houses = await supabase
           .from('houses')
           .select()
@@ -38,17 +38,17 @@ Future<void> main() async {
           .order('house_number');
 
       if (houses.isEmpty) {
-        print('No houses found for this street.');
+        debugPrint('No houses found for this street.');
       } else {
-        print('Found ${houses.length} houses:');
+        debugPrint('Found ${houses.length} houses:');
         for (final house in houses) {
-          print(
+          debugPrint(
             '- [${house['is_active'] ? 'ACTIVE' : 'INACTIVE'}] ${house['house_number']} (ID: ${house['id']})',
           );
         }
       }
     }
   } catch (e) {
-    print('Error: $e');
+    debugPrint('Error: $e');
   }
 }

@@ -52,9 +52,8 @@ class _GuardInviteModalState extends State<GuardInviteModal> {
         ),
       );
 
-      AuthResponse authResponse;
       try {
-        authResponse = await tempClient.auth.signUp(
+        final authResponse = await tempClient.auth.signUp(
           email: _emailController.text.trim(),
           password: _passwordController.text.trim(),
           data: {
@@ -65,37 +64,40 @@ class _GuardInviteModalState extends State<GuardInviteModal> {
             'role': _selectedRole,
           },
         );
+
+        if (authResponse.user == null) {
+          throw Exception('Failed to create user account');
+        }
+
+        final newUserId = authResponse.user!.id;
+
+        // 2. Use ADMIN client to create/update the profile with correct role
+        await supabase.from('profiles').upsert({
+          'id': newUserId,
+          'role': _selectedRole,
+          'full_name': _nameController.text.trim(),
+          'phone': _phoneController.text.trim(),
+          'is_active': true, // Auto-approve
+          'invited_by': currentUser.id,
+          'created_at': DateTime.now().toIso8601String(),
+          'email': _emailController.text.trim(),
+        });
       } on AuthException catch (e) {
         if (e.message.contains('already registered') ||
             e.code == 'user_already_exists') {
-          // Fallback: Try to sign in if user exists (to get the ID)
-          authResponse = await tempClient.auth.signInWithPassword(
-            email: _emailController.text.trim(),
-            password: _passwordController.text.trim(),
+          throw Exception(
+            'This email is already registered. '
+            'Ask the guard to log in, or reset their password from the dashboard.',
           );
-        } else {
-          rethrow;
         }
+        rethrow;
+      } finally {
+        // Clean up temp client session
+        try {
+          await tempClient.auth.signOut();
+        } catch (_) {}
+        tempClient.dispose();
       }
-
-      if (authResponse.user == null) {
-        throw Exception('Failed to create or retrieve user account');
-      }
-
-      final newUserId = authResponse.user!.id;
-
-      // 2. Use ADMIN client to create/update the profile with correct role and status
-      // We upsert because the trigger might have auto-created a profile on signup
-      await supabase.from('profiles').upsert({
-        'id': newUserId,
-        'role': _selectedRole,
-        'full_name': _nameController.text.trim(),
-        'phone': _phoneController.text.trim(),
-        'is_active': true, // Auto-approve
-        'invited_by': currentUser.id,
-        'created_at': DateTime.now().toIso8601String(),
-        'email': _emailController.text.trim(),
-      });
 
       if (mounted) {
         Navigator.of(context).pop(true);
@@ -176,8 +178,9 @@ class _GuardInviteModalState extends State<GuardInviteModal> {
                   prefixIcon: Icon(Icons.email_outlined),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Email is required';
+                  }
                   if (!RegExp(
                     r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$',
                   ).hasMatch(value)) {
@@ -198,10 +201,12 @@ class _GuardInviteModalState extends State<GuardInviteModal> {
                   prefixIcon: Icon(Icons.lock_outline),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Password is required';
-                  if (value.length < 6)
+                  }
+                  if (value.length < 6) {
                     return 'Password must be at least 6 chars';
+                  }
                   return null;
                 },
               ),
@@ -217,8 +222,9 @@ class _GuardInviteModalState extends State<GuardInviteModal> {
                   prefixIcon: Icon(Icons.person_outline),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Full name is required';
+                  }
                   return null;
                 },
               ),
@@ -234,8 +240,9 @@ class _GuardInviteModalState extends State<GuardInviteModal> {
                   prefixIcon: Icon(Icons.phone_outlined),
                 ),
                 validator: (value) {
-                  if (value == null || value.isEmpty)
+                  if (value == null || value.isEmpty) {
                     return 'Phone number is required';
+                  }
                   return null;
                 },
               ),

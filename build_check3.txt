@@ -1,0 +1,118 @@
+﻿Analyzing resident-app...                                       
+
+   info - The imported package 'supabase' isn't a dependency of the importing package - check_buildings.dart:1:8 - depend_on_referenced_packages
+   info - Don't invoke 'print' in production code - check_buildings.dart:5:3 - avoid_print
+   info - Don't invoke 'print' in production code - check_buildings.dart:15:5 - avoid_print
+   info - Don't invoke 'print' in production code - check_buildings.dart:18:5 - avoid_print
+   info - Don't invoke 'print' in production code - check_buildings.dart:19:5 - avoid_print
+   info - Don't invoke 'print' in production code - check_buildings.dart:21:5 - avoid_print
+   info - Don't invoke 'print' in production code - check_buildings.dart:22:5 - avoid_print
+   info - Don't invoke 'print' in production code - check_buildings.dart:23:5 - avoid_print
+   info - The imported package 'supabase' isn't a dependency of the importing package - check_streets_simple.dart:1:8 - depend_on_referenced_packages
+   info - The imported package 'supabase' isn't a dependency of the importing package - create_admin_user.dart:1:8 - depend_on_referenced_packages
+   info - The imported package 'supabase' isn't a dependency of the importing package - debug_add_street.dart:1:8 - depend_on_referenced_packages
+   info - Don't invoke 'print' in production code - debug_add_street.dart:6:3 - avoid_print
+   info - Don't invoke 'print' in production code - debug_add_street.dart:15:5 - avoid_print
+   info - Don't invoke 'print' in production code - debug_add_street.dart:20:5 - avoid_print
+   info - Don't invoke 'print' in production code - debug_add_street.dart:23:5 - avoid_print
+   info - Don't invoke 'print' in production code - debug_add_street.dart:25:5 - avoid_print
+   info - Don't invoke 'print' in production code - debug_add_street.dart:27:7 - avoid_print
+   info - Don't invoke 'print' in production code - debug_add_street.dart:39:7 - avoid_print
+   info - Don't invoke 'print' in production code - debug_add_street.dart:42:7 - avoid_print
+   info - Don't invoke 'print' in production code - debug_add_street.dart:46:7 - avoid_print
+   info - The imported package 'supabase' isn't a dependency of the importing package - fix_existing_streets.dart:1:8 - depend_on_referenced_packages
+   info - Don't invoke 'print' in production code - fix_issues.dart:55:9 - avoid_print
+   info - Don't invoke 'print' in production code - fix_issues.dart:60:3 - avoid_print
+   info - The imported package 'supabase' isn't a dependency of the importing package - inspect_buildings.dart:1:8 - depend_on_referenced_packages
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:5:3 - avoid_print
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:17:7 - avoid_print
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:18:7 - avoid_print
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:20:7 - avoid_print
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:23:9 - avoid_print
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:25:9 - avoid_print
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:27:9 - avoid_print
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:32:11 - avoid_print
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:34:11 - avoid_print
+   info - Don't invoke 'print' in production code - inspect_buildings.dart:39:5 - avoid_print
+   info - The imported package 'supabase' isn't a dependency of the importing package - inspect_streets.dart:1:8 - depend_on_referenced_packages
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\presentation\features\admin\screens\address_management_screen.dart:157:40 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\presentation\features\admin\screens\address_management_screen.dart:167:40 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\presentation\features\admin\screens\address_management_screen.dart:238:40 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\presentation\features\admin\screens\address_management_screen.dart:248:40 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\presentation\features\admin\screens\residents_management_screen.dart:176:38 - use_build_context_synchronously
+   info - The imported package 'supabase' isn't a dependency of the importing package - scripts\debug_profile_fetch.dart:1:8 - depend_on_referenced_packages
+   info - Can't use a relative path to import a library in 'lib' - scripts\debug_profile_fetch.dart:2:8 - avoid_relative_lib_imports
+   info - Don't invoke 'print' in production code - scripts\debug_profile_fetch.dart:5:3 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\debug_profile_fetch.dart:13:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\debug_profile_fetch.dart:27:7 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\debug_profile_fetch.dart:32:5 - avoid_print
+   info - The imported package 'supabase' isn't a dependency of the importing package - scripts\fix_profile_id.dart:1:8 - depend_on_referenced_packages
+   info - Can't use a relative path to import a library in 'lib' - scripts\fix_profile_id.dart:2:8 - avoid_relative_lib_imports
+   info - Don't invoke 'print' in production code - scripts\fix_profile_id.dart:5:3 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\fix_profile_id.dart:14:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\fix_profile_id.dart:21:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\fix_profile_id.dart:28:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\fix_profile_id.dart:36:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\fix_profile_id.dart:44:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\fix_profile_id.dart:49:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\fix_profile_id.dart:51:5 - avoid_print
+   info - The imported package 'supabase' isn't a dependency of the importing package - scripts\seed_addresses.dart:1:8 - depend_on_referenced_packages
+   info - The imported package 'supabase' isn't a dependency of the importing package - scripts\seed_mock_data.dart:1:8 - depend_on_referenced_packages
+   info - Can't use a relative path to import a library in 'lib' - scripts\seed_mock_data.dart:2:8 - avoid_relative_lib_imports
+   info - Don't invoke 'print' in production code - scripts\seed_mock_data.dart:5:3 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\seed_mock_data.dart:13:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\seed_mock_data.dart:26:7 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\seed_mock_data.dart:32:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\seed_mock_data.dart:35:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\seed_mock_data.dart:70:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\seed_mock_data.dart:101:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\seed_mock_data.dart:103:5 - avoid_print
+   info - The imported package 'supabase' isn't a dependency of the importing package - scripts\verify_street_crud.dart:1:8 - depend_on_referenced_packages
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:12:3 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:21:7 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:24:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:31:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:39:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:40:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:41:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:46:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:52:7 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:54:7 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:58:5 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:68:7 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:70:7 - avoid_print
+   info - Don't invoke 'print' in production code - scripts\verify_street_crud.dart:71:7 - avoid_print
+   info - The imported package 'supabase' isn't a dependency of the importing package - seed_buildings.dart:1:8 - depend_on_referenced_packages
+   info - Don't invoke 'print' in production code - seed_buildings.dart:5:3 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:16:5 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:22:7 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:24:7 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:31:5 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:35:7 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:36:7 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:40:5 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:43:7 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:46:5 - avoid_print
+   info - Don't invoke 'print' in production code - seed_buildings.dart:48:5 - avoid_print
+   info - The imported package 'supabase' isn't a dependency of the importing package - test_street_creation.dart:1:8 - depend_on_referenced_packages
+
+flutter : 95 issues 
+found. (ran in 3.0s)
+At line:1 char:59
++ ... = [System.Text.En
+coding]::UTF8; flutter 
+analyze --no-pub 2>&1 
+| Out-F ...
++                      
+               ~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo     
+         : NotSpecifi  
+  ed: (95 issues fou   
+ nd. (ran in 3.0s):    
+String) [], Remote    
+Exception
+    + FullyQualifiedEr 
+   rorId : NativeComm  
+  andError
+ 

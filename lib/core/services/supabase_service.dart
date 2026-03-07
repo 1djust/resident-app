@@ -3,6 +3,9 @@ import 'package:flutter/foundation.dart';
 import 'dart:math';
 import '../config/backend_config.dart';
 
+/// Cryptographically secure random for security-sensitive operations.
+final _secureRandom = Random.secure();
+
 class SupabaseService {
   static final SupabaseService _instance = SupabaseService._internal();
 
@@ -36,56 +39,8 @@ class SupabaseService {
     await client.auth.signOut();
   }
 
-  Future<void> signInWithTestAccount() async {
-    debugPrint('Attempts to sign in with test account...');
-    try {
-      await client.auth.signInWithPassword(
-        email: 'test@example.com',
-        password: 'password123',
-      );
-      debugPrint('Sign in successful');
-    } catch (e) {
-      debugPrint('Sign in failed: $e. Attempting to create account...');
-      try {
-        await client.auth.signUp(
-          email: 'test@example.com',
-          password: 'password123',
-        );
-        debugPrint('Account creation successful');
-      } catch (signupError) {
-        debugPrint('Error creating test account: $signupError');
-        rethrow;
-      }
-    }
-  }
-
-  Future<void> createAdminUser() async {
-    const email = 'admin@test.com';
-    const password = 'password123';
-
-    try {
-      try {
-        await client.auth.signInWithPassword(email: email, password: password);
-      } catch (_) {
-        await client.auth.signUp(email: email, password: password);
-      }
-
-      final user = client.auth.currentUser;
-      if (user != null) {
-        // Upsert profile with admin role
-        await client.from('profiles').upsert({
-          'id': user.id, // Correct column name for standard Supabase schema
-          'role': 'property_manager',
-          'full_name': 'Test Admin',
-          // 'is_active': true, // Column likely missing or default
-          'created_at': DateTime.now().toIso8601String(),
-        });
-      }
-    } catch (e) {
-      debugPrint('Error creating admin user: $e');
-      rethrow;
-    }
-  }
+  // Test/debug account methods removed for security (CVE-JI-002).
+  // Use Supabase dashboard or Admin API to manage test accounts.
 
   // Building Methods
   Future<List<Map<String, dynamic>>> getBuildings() async {
@@ -139,31 +94,30 @@ class SupabaseService {
   Future<Map<String, dynamic>?> getProfile() async {
     final user = client.auth.currentUser;
     if (user == null) return null;
+
+    // Step 1: Fetch by auth user ID with relations
     try {
       final data = await client
           .from('profiles')
           .select('*, houses(house_number, streets(name, type))')
           .eq('id', user.id)
           .single();
-      debugPrint('Profile fetched successfully: $data');
       return data;
     } catch (e) {
-      debugPrint('Error fetching profile with relation: $e');
+      debugPrint('Profile not found by ID with relations: $e');
+    }
 
-      // Fallback: Try fetching profile without relation
-      try {
-        debugPrint('Attempting fallback: Fetch profile without relation...');
-        final data = await client
-            .from('profiles')
-            .select()
-            .eq('id', user.id)
-            .single();
-        debugPrint('Fallback success: $data');
-        return data;
-      } catch (fallbackError) {
-        debugPrint('Fallback failed: $fallbackError');
-        return null;
-      }
+    // Step 2: Fallback — try by ID without relations (simpler query)
+    try {
+      final data = await client
+          .from('profiles')
+          .select()
+          .eq('id', user.id)
+          .single();
+      return data;
+    } catch (fallbackError) {
+      debugPrint('All profile lookups failed: $fallbackError');
+      return null;
     }
   }
 
@@ -241,10 +195,9 @@ class SupabaseService {
     await client.from('houses').update({'is_active': isActive}).eq('id', id);
   }
 
-  // Helper method to generate UUID v4
+  // Helper method to generate UUID v4 (using secure random — CVE-JI-015)
   String _generateUuid() {
-    final random = Random();
-    final bytes = List<int>.generate(16, (_) => random.nextInt(256));
+    final bytes = List<int>.generate(16, (_) => _secureRandom.nextInt(256));
 
     // Set version (4) and variant bits
     bytes[6] = (bytes[6] & 0x0f) | 0x40;
@@ -261,19 +214,30 @@ class SupabaseService {
     return bytes.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
   }
 
-  Future<void> createProfile(Map<String, dynamic> data) async {
+  /// Generate a secure 8-character alphanumeric access code.
+  /// 36^8 ≈ 2.8 trillion combinations vs previous 900K (6-digit numeric).
+  static String _generateSecureAccessCode() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // No 0/O/1/I to avoid confusion
+    return List.generate(8, (_) => chars[_secureRandom.nextInt(chars.length)]).join();
+  }
+
+  Future<void> createProfile(
+    Map<String, dynamic> data, {
+    String? userId,
+    String? email,
+  }) async {
     final user = client.auth.currentUser;
 
     final profileData = {
       'is_active': false, // Default to false (pending)
       'role': 'resident', // Default role if not provided
-      'email': user?.email, // Ensure email is saved with profile
+      'email': email ?? user?.email, // Ensure email is saved with profile
       ...data,
       'created_at': DateTime.now().toIso8601String(),
     };
 
-    // Use authenticated user ID if available, otherwise generate UUID
-    profileData['id'] = user?.id ?? _generateUuid();
+    // Use passed userId, then authenticated user ID, otherwise generate UUID
+    profileData['id'] = userId ?? user?.id ?? _generateUuid();
 
     await client.from('profiles').upsert(profileData);
   }
@@ -324,9 +288,12 @@ class SupabaseService {
       if (status != null) {
         query = query.eq('status', status);
       }
-      return List<Map<String, dynamic>>.from(
+
+      var results = List<Map<String, dynamic>>.from(
         await query.order('created_at', ascending: false),
       );
+
+      return results;
     } catch (e) {
       debugPrint('Error fetching visitors: $e');
       return [];
@@ -337,7 +304,7 @@ class SupabaseService {
     final user = client.auth.currentUser;
     if (user == null) throw Exception('User not logged in');
 
-    final accessCode = (Random().nextInt(900000) + 100000).toString();
+    final accessCode = _generateSecureAccessCode();
 
     await client.from('visitors').insert({
       ...data,
@@ -348,11 +315,27 @@ class SupabaseService {
     });
   }
 
+  Future<List<Map<String, dynamic>>> getServiceProviders() async {
+    try {
+      final response = await client
+          .from('service_providers')
+          .select()
+          .eq('is_active', true)
+          .order('category', ascending: true);
+      return List<Map<String, dynamic>>.from(response);
+    } catch (e) {
+      debugPrint('Error fetching service providers: $e');
+      return [];
+    }
+  }
+
   Future<Map<String, dynamic>?> validateAccessCode(String code) async {
     try {
       final response = await client
           .from('visitors')
-          .select('*, profiles(full_name, houses(house_number))')
+          .select(
+            '*, profiles(full_name, houses(house_number, streets(name, type)))',
+          )
           .eq('access_code', code)
           .maybeSingle();
 
@@ -395,16 +378,24 @@ class SupabaseService {
   }
 
   Stream<List<Map<String, dynamic>>> streamNotifications() {
+    final user = client.auth.currentUser;
+    if (user == null) return const Stream.empty();
+
     return client
         .from('notifications')
         .stream(primaryKey: ['id'])
+        .eq('user_id', user.id)
         .order('created_at', ascending: false);
   }
 
   Stream<int> streamUnreadNotificationsCount() {
+    final user = client.auth.currentUser;
+    if (user == null) return Stream.value(0);
+
     return client
         .from('notifications')
         .stream(primaryKey: ['id'])
+        .eq('user_id', user.id)
         .order('created_at')
         .map((data) => data.where((n) => n['is_read'] == false).length);
   }

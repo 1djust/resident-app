@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../core/theme/app_colors.dart';
 import '../../core/theme/app_spacing.dart';
@@ -54,7 +55,7 @@ class AppTextField extends StatelessWidget {
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: AppTypography.bodyMedium.copyWith(
-              color: AppColors.textTertiary,
+              color: context.colorScheme.outline,
             ),
             errorText: errorText,
             errorStyle: AppTypography.bodySmall.copyWith(
@@ -67,7 +68,7 @@ class AppTextField extends StatelessWidget {
               horizontal: AppSpacing.md,
             ),
             filled: true,
-            fillColor: enabled ? Colors.white : AppColors.background,
+            fillColor: enabled ? Colors.white : context.theme.scaffoldBackgroundColor,
             border: _getBorder(AppColors.outline),
             enabledBorder: _getBorder(AppColors.outline),
             focusedBorder: _getBorder(AppColors.primary500, width: 2),

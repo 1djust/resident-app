@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -117,7 +118,7 @@ class _MaintenanceSchedulerScreenState
         .length;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Maintenance Scheduler'),
         backgroundColor: AppColors.adminPrimary,
@@ -240,7 +241,7 @@ class _MaintenanceSchedulerScreenState
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -290,7 +291,7 @@ class _MaintenanceSchedulerScreenState
                     vertical: 2,
                   ),
                   decoration: BoxDecoration(
-                    color: _getStatusColor(task['status']).withOpacity(0.1),
+                    color: _getStatusColor(task['status']).withValues(alpha: 0.1),
                     borderRadius: BorderRadius.circular(AppRadius.sm),
                   ),
                   child: Text(
@@ -323,13 +324,13 @@ class _MaintenanceSchedulerScreenState
                 Icon(
                   Icons.calendar_today,
                   size: 14,
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   task['date'],
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -340,12 +341,12 @@ class _MaintenanceSchedulerScreenState
             // Assigned To
             Row(
               children: [
-                Icon(Icons.person, size: 14, color: AppColors.textSecondary),
+                Icon(Icons.person, size: 14, color: context.colorScheme.onSurfaceVariant),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   task['assigned_to'],
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -399,7 +400,7 @@ class _MaintenanceSchedulerScreenState
       case 'emergency':
         return AppColors.error;
       default:
-        return AppColors.textSecondary;
+        return context.colorScheme.onSurfaceVariant;
     }
   }
 
@@ -427,7 +428,7 @@ class _MaintenanceSchedulerScreenState
       case 'completed':
         return AppColors.success;
       default:
-        return AppColors.textSecondary;
+        return context.colorScheme.onSurfaceVariant;
     }
   }
 

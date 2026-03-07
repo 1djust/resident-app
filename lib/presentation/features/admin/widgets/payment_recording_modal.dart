@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -110,7 +111,7 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
               // Invoice Info (if provided)
               if (widget.invoice != null) ...[
                 Card(
-                  color: AppColors.adminPrimary.withOpacity(0.1),
+                  color: AppColors.adminPrimary.withValues(alpha: 0.1),
                   child: Padding(
                     padding: const EdgeInsets.all(AppSpacing.sm),
                     child: Column(
@@ -126,7 +127,7 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
                         Text(
                           '${widget.invoice!['resident_name']} • Unit ${widget.invoice!['unit']}',
                           style: AppTypography.bodySmall.copyWith(
-                            color: AppColors.textSecondary,
+                            color: context.colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -255,15 +256,15 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
       avatar: Icon(
         icon,
         size: 18,
-        color: isSelected ? Colors.white : AppColors.textSecondary,
+        color: isSelected ? Colors.white : context.colorScheme.onSurfaceVariant,
       ),
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => setState(() => _paymentMethod = value),
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       selectedColor: AppColors.adminPrimary,
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.textPrimary,
+        color: isSelected ? Colors.white : context.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
       ),
     );

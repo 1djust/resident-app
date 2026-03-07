@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -17,6 +18,7 @@ class _PendingApprovalsScreenState extends State<PendingApprovalsScreen> {
   Future<void> _updateStatus(String userId, String status) async {
     try {
       await SupabaseService().updateProfileStatus(userId, status);
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('User $status successfully'),
@@ -25,8 +27,8 @@ class _PendingApprovalsScreenState extends State<PendingApprovalsScreen> {
               : AppColors.error,
         ),
       );
-      // No need to refresh list manually, stream will update
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Error updating status: $e'),
@@ -62,16 +64,16 @@ class _PendingApprovalsScreenState extends State<PendingApprovalsScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.check_circle_outline,
                     size: 64,
-                    color: AppColors.textTertiary,
+                    color: context.colorScheme.outline,
                   ),
                   const SizedBox(height: AppSpacing.md),
                   Text(
                     'No pending approvals',
                     style: AppTypography.titleLarge.copyWith(
-                      color: AppColors.textSecondary,
+                      color: context.colorScheme.onSurfaceVariant,
                     ),
                   ),
                 ],
@@ -117,7 +119,7 @@ class _PendingApprovalsScreenState extends State<PendingApprovalsScreen> {
                                   Text(
                                     'Unit: ${profile['unit_number']}',
                                     style: AppTypography.bodySmall.copyWith(
-                                      color: AppColors.textSecondary,
+                                      color: context.colorScheme.onSurfaceVariant,
                                     ),
                                   ),
                               ],

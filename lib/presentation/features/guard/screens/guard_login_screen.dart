@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -5,6 +6,7 @@ import '../../../../core/theme/app_typography.dart';
 import '../../../../widgets/buttons/app_button.dart';
 import '../../../../widgets/inputs/app_text_field.dart';
 import '../../../../core/services/supabase_service.dart';
+import '../../../../core/utils/security_utils.dart';
 import '../layout/guard_main_layout.dart';
 
 class GuardLoginScreen extends StatefulWidget {
@@ -19,6 +21,7 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
   final _passwordController = TextEditingController();
   String? _selectedShift;
   bool _isLoading = false;
+  final _rateLimiter = LoginRateLimiter();
 
   final List<String> _shifts = [
     'Morning (6AM - 2PM)',
@@ -41,6 +44,16 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text('Please fill all fields'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    if (_rateLimiter.isLocked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(_rateLimiter.lockoutMessage),
           backgroundColor: AppColors.error,
         ),
       );
@@ -80,16 +93,16 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
       if (!mounted) return;
 
       // 3. Navigate to Guard Dashboard
+      _rateLimiter.reset();
       Navigator.of(context).pushReplacement(
         MaterialPageRoute(builder: (context) => const GuardMainLayout()),
       );
     } catch (e) {
       if (mounted) {
+        _rateLimiter.recordFailure();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(
-              'Login failed: ${e.toString().replaceAll("Exception:", "").trim()}',
-            ),
+            content: Text(ErrorSanitizer.sanitize(e)),
             backgroundColor: AppColors.error,
           ),
         );
@@ -102,13 +115,22 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
+      resizeToAvoidBottomInset: true,
       body: SafeArea(
-        child: Padding(
+        child: SingleChildScrollView(
           padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight: MediaQuery.of(context).size.height -
+                  MediaQuery.of(context).padding.top -
+                  MediaQuery.of(context).padding.bottom -
+                  (AppSpacing.lg * 2),
+            ),
+            child: IntrinsicHeight(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
               const Spacer(),
               const Icon(
                 Icons.security_rounded,
@@ -126,7 +148,7 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
               Text(
                 'Secure Access',
                 style: AppTypography.bodyLarge.copyWith(
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 textAlign: TextAlign.center,
               ),
@@ -190,11 +212,13 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
                 child: Text(
                   'Back to Role Selection',
                   style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ),
-            ],
+                ],
+              ),
+            ),
           ),
         ),
       ),

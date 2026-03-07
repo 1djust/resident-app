@@ -99,7 +99,7 @@ class SkeletonBone extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: AppColors.outline.withOpacity(0.3),
+        color: AppColors.outline.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(borderRadius),
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -21,7 +22,6 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   Map<String, dynamic>? _profile;
-  bool _isLoadingProfile = true;
   int _visitorCount = 0;
 
   @override
@@ -51,14 +51,10 @@ class _HomeScreenState extends State<HomeScreen> {
                     v['status'] == 'checked_in',
               )
               .length;
-
-          _isLoadingProfile = false;
         });
       }
     } catch (e) {
-      if (mounted) {
-        setState(() => _isLoadingProfile = false);
-      }
+      if (mounted) {}
     }
   }
 
@@ -189,12 +185,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
                   final logs = snapshot.data ?? [];
                   if (logs.isEmpty) {
-                    return const Padding(
-                      padding: EdgeInsets.symmetric(vertical: AppSpacing.md),
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
                       child: Center(
                         child: Text(
                           'No recent activity',
-                          style: TextStyle(color: AppColors.textSecondary),
+                          style: TextStyle(color: context.colorScheme.onSurfaceVariant),
                         ),
                       ),
                     );
@@ -281,7 +277,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 'visitor':
         return AppColors.primary600;
       case 'maintenance':
-        return AppColors.textSecondary;
+        return context.colorScheme.onSurfaceVariant;
       case 'alert':
         return AppColors.error;
       default:

@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -118,7 +119,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
     );
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Expenses'),
         backgroundColor: AppColors.adminPrimary,
@@ -184,7 +185,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     Text(
                       'Expenses',
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -201,7 +202,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                     Text(
                       'Total Amount',
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colorScheme.onSurfaceVariant,
                       ),
                     ),
                   ],
@@ -244,10 +245,10 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       label: Text(label),
       selected: isSelected,
       onSelected: (_) => setState(() => _selectedCategory = value),
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       selectedColor: AppColors.adminPrimary,
       labelStyle: TextStyle(
-        color: isSelected ? Colors.white : AppColors.textPrimary,
+        color: isSelected ? Colors.white : context.colorScheme.onSurface,
         fontWeight: isSelected ? FontWeight.w600 : FontWeight.normal,
         fontSize: 12,
       ),
@@ -283,7 +284,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                             decoration: BoxDecoration(
                               color: _getCategoryColor(
                                 expense['category'],
-                              ).withOpacity(0.1),
+                              ).withValues(alpha: 0.1),
                               borderRadius: BorderRadius.circular(AppRadius.sm),
                             ),
                             child: Text(
@@ -303,7 +304,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: AppColors.warning.withOpacity(0.1),
+                                color: AppColors.warning.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(
                                   AppRadius.sm,
                                 ),
@@ -346,13 +347,13 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
                 Icon(
                   Icons.calendar_today,
                   size: 14,
-                  color: AppColors.textSecondary,
+                  color: context.colorScheme.onSurfaceVariant,
                 ),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   expense['date'],
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
                 if (requiresApproval) ...[
@@ -520,7 +521,7 @@ class _ExpensesScreenState extends State<ExpensesScreen> {
       case 'Capital':
         return AppColors.statusCritical;
       default:
-        return AppColors.textSecondary;
+        return context.colorScheme.onSurfaceVariant;
     }
   }
 }

@@ -1,9 +1,10 @@
-import 'package:supabase/supabase.dart';
-import 'lib/core/config/backend_config.dart';
 import 'dart:io';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:flutter/foundation.dart';
+import 'lib/core/config/backend_config.dart';
 
 Future<void> main() async {
-  print('--- Debug Street Addition ---');
+  stdout.writeln('--- Debug Street Addition ---');
 
   final supabase = SupabaseClient(
     BackendConfig.supabaseUrl,
@@ -12,19 +13,21 @@ Future<void> main() async {
 
   try {
     // 1. Sign in as Admin
-    print('Signing in as admin...');
+    stdout.writeln('Signing in as admin...');
     await supabase.auth.signInWithPassword(
       email: 'admin@test.com',
       password: 'password123',
     );
-    print('Signed in.');
+    stdout.writeln('Signed in.');
 
     // 2. Check existing streets
-    print('\nChecking existing streets...');
+    stdout.writeln('\nChecking existing streets...');
     final streets = await supabase.from('streets').select();
-    print('Found ${streets.length} streets:');
+    stdout.writeln('Found ${streets.length} streets:');
     for (var s in streets) {
-      print('- ${s['name']} (${s['type']}) [Active: ${s['is_active']}]');
+      stdout.writeln(
+        '- ${s['name']} (${s['type']}) [Active: ${s['is_active']}]',
+      );
     }
 
     // 3. Try to add "PannVilla C"
@@ -36,27 +39,27 @@ Future<void> main() async {
       (s) => s['name'] == newStreetName && s['type'] == newStreetType,
     );
     if (exists) {
-      print(
+      stdout.writeln(
         '\nWARNING: "$newStreetName" "$newStreetType" ALREADY EXISTS in the database!',
       );
-      print(
+      stdout.writeln(
         'If you don\'t see it in the app, it might be a UI filtering issue.',
       );
     } else {
-      print('\nAttempting to insert "$newStreetName"...');
+      stdout.writeln('\nAttempting to insert "$newStreetName"...');
       try {
         await supabase.from('streets').insert({
           'name': newStreetName,
           'type': newStreetType,
           'is_active': true,
         });
-        print('SUCCESS: Street added via script.');
+        debugPrint('SUCCESS: Street added via script.');
       } catch (e) {
-        print('FAILURE: Could not insert street. Error:');
-        print(e);
+        debugPrint('FAILURE: Could not insert street. Error:');
+        debugPrint('$e');
       }
     }
   } catch (e) {
-    print('Error: $e');
+    debugPrint('Error: $e');
   }
 }

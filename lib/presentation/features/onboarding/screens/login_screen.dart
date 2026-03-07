@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../../../core/theme/app_colors.dart';
@@ -13,6 +14,7 @@ import '../../admin/screens/admin_dashboard_screen.dart';
 import 'pending_approval_screen.dart';
 
 import '../../../../core/services/supabase_service.dart';
+import '../../../../core/utils/security_utils.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
@@ -28,7 +30,8 @@ class _LoginScreenState extends State<LoginScreen> {
   final _lastNameController = TextEditingController();
   final _phoneController = TextEditingController();
   bool _isLoading = false;
-  bool _isSignUpMode = true; // true = Sign Up, false = Sign In
+  bool _isSignUpMode = true;
+  final _rateLimiter = LoginRateLimiter();
 
   @override
   void dispose() {
@@ -54,6 +57,25 @@ class _LoginScreenState extends State<LoginScreen> {
       return;
     }
 
+    // CVE-JI-012: Rate limiting check
+    if (_rateLimiter.isLocked) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(_rateLimiter.lockoutMessage)),
+      );
+      return;
+    }
+
+    // CVE-JI-010: Password complexity for sign-up
+    if (_isSignUpMode) {
+      final passwordError = PasswordValidator.validate(password);
+      if (passwordError != null) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(passwordError)),
+        );
+        return;
+      }
+    }
+
     setState(() => _isLoading = true);
 
     try {
@@ -68,7 +90,7 @@ class _LoginScreenState extends State<LoginScreen> {
         }
 
         // Sign up new user
-        await SupabaseService().client.auth.signUp(
+        final authResponse = await SupabaseService().client.auth.signUp(
           email: email,
           password: password,
           data: {
@@ -88,6 +110,8 @@ class _LoginScreenState extends State<LoginScreen> {
               firstName: firstName,
               lastName: lastName,
               phone: phone,
+              userId: authResponse.user?.id,
+              email: email,
             ),
           ),
         );
@@ -100,36 +124,24 @@ class _LoginScreenState extends State<LoginScreen> {
 
         if (!mounted) return;
 
-        // Navigate to main app after sign-in
+        _rateLimiter.reset(); // Reset on successful login
+
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Signed in successfully!')),
         );
-        // Check if profile exists
-        debugPrint(
-          'Fetching profile for user: ${SupabaseService().client.auth.currentUser?.id}',
-        );
+
         final profile = await SupabaseService().getProfile();
-        debugPrint('LoginScreen: Profile result: $profile');
 
         if (!mounted) return;
 
         if (profile != null) {
-          // Navigate based on role and status
           final role = profile['role'];
           final isActive = profile['is_active'] == true;
-          // specific check for rejected status if needed, assuming is_active covers pending/approved
-          // ideally status field should be used for detailed states if available, but is_active is the gate
           final status = profile['status'];
-
-          debugPrint(
-            'LoginScreen: Role=$role, IsActive=$isActive, Status=$status',
-          );
 
           if (role == 'admin' ||
               role == 'property_manager' ||
               role == 'estate_manager') {
-            // Admins bypass approval check or are assumed approved
-            debugPrint('LoginScreen: Redirecting to Admin Dashboard');
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(
                 builder: (context) => const AdminDashboardScreen(),
@@ -146,13 +158,11 @@ class _LoginScreenState extends State<LoginScreen> {
             );
             await SupabaseService().client.auth.signOut();
           } else if (isActive) {
-            debugPrint('LoginScreen: Redirecting to Main Layout');
             Navigator.of(context).pushAndRemoveUntil(
               MaterialPageRoute(builder: (context) => const MainLayout()),
               (route) => false,
             );
           } else {
-            // Not active and not rejected (so pending)
             Navigator.of(context).pushReplacement(
               MaterialPageRoute(
                 builder: (context) => const PendingApprovalScreen(),
@@ -160,19 +170,16 @@ class _LoginScreenState extends State<LoginScreen> {
             );
           }
         } else {
-          debugPrint(
-            'LoginScreen: Profile is NULL. Redirecting to UnitVerificationScreen',
-          );
-          // Navigate to profile setup if no profile
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
-              builder: (context) => const UnitVerificationScreen(),
+              builder: (context) => UnitVerificationScreen(email: email),
             ),
           );
         }
       }
     } on AuthException catch (e) {
       if (!mounted) return;
+      _rateLimiter.recordFailure();
       if (e.code == 'user_already_exists') {
         showDialog(
           context: context,
@@ -183,23 +190,24 @@ class _LoginScreenState extends State<LoginScreen> {
                 'This email is already associated with an account. Would you like to sign in instead?',
             primaryButtonText: 'Sign In',
             onPrimaryCallback: () {
-              Navigator.pop(context); // Close dialog
-              setState(() => _isSignUpMode = false); // Switch to Sign In
+              Navigator.pop(context);
+              setState(() => _isSignUpMode = false);
             },
             secondaryButtonText: 'Cancel',
             onSecondaryCallback: () => Navigator.pop(context),
           ),
         );
       } else {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(SnackBar(content: Text('Error: ${e.message}')));
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(ErrorSanitizer.sanitize(e))),
+        );
       }
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Error: ${e.toString()}')));
+      _rateLimiter.recordFailure();
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(ErrorSanitizer.sanitize(e))),
+      );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
@@ -235,7 +243,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ? 'Create your account to get started'
                             : 'Sign in to your account',
                         style: AppTypography.bodyLarge.copyWith(
-                          color: AppColors.textSecondary,
+                          color: context.colorScheme.onSurfaceVariant,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xl),
@@ -323,7 +331,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             child: Text(
                               'or',
                               style: AppTypography.bodySmall.copyWith(
-                                color: AppColors.textTertiary,
+                                color: context.colorScheme.outline,
                               ),
                             ),
                           ),
@@ -403,7 +411,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: Text(
                             'Need help? Contact management',
                             style: AppTypography.bodySmall.copyWith(
-                              color: AppColors.textTertiary,
+                              color: context.colorScheme.outline,
                             ),
                           ),
                         ),

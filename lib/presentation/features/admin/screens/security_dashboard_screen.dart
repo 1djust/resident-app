@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -58,7 +59,7 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Security Oversight'),
         backgroundColor: AppColors.adminPrimary,
@@ -232,7 +233,7 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
             Text(
               title,
               style: AppTypography.labelMedium.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colorScheme.onSurfaceVariant,
               ),
               textAlign: TextAlign.center,
             ),
@@ -251,8 +252,8 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
       child: ListTile(
         leading: CircleAvatar(
           backgroundColor: isSecure
-              ? AppColors.success.withOpacity(0.2)
-              : AppColors.warning.withOpacity(0.2),
+              ? AppColors.success.withValues(alpha: 0.2)
+              : AppColors.warning.withValues(alpha: 0.2),
           child: Icon(
             isSecure ? Icons.check_circle : Icons.warning,
             color: isSecure ? AppColors.success : AppColors.warning,
@@ -265,18 +266,18 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
             Text(
               checkpoint['location'],
               style: AppTypography.labelSmall.copyWith(
-                color: AppColors.textSecondary,
+                color: context.colorScheme.onSurfaceVariant,
               ),
             ),
             const SizedBox(height: AppSpacing.xxxs),
             Row(
               children: [
-                Icon(Icons.schedule, size: 12, color: AppColors.textTertiary),
+                Icon(Icons.schedule, size: 12, color: context.colorScheme.outline),
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   'Last check: ${_formatTime(checkpoint['last_check'])}',
                   style: AppTypography.labelSmall.copyWith(
-                    color: AppColors.textTertiary,
+                    color: context.colorScheme.outline,
                     fontSize: 11,
                   ),
                 ),
@@ -291,8 +292,8 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
           ),
           decoration: BoxDecoration(
             color: isSecure
-                ? AppColors.success.withOpacity(0.1)
-                : AppColors.warning.withOpacity(0.1),
+                ? AppColors.success.withValues(alpha: 0.1)
+                : AppColors.warning.withValues(alpha: 0.1),
             borderRadius: BorderRadius.circular(AppRadius.sm),
           ),
           child: Text(

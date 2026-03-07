@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -8,6 +9,7 @@ import '../../../../widgets/data_display/app_badge.dart';
 import 'create_service_request_screen.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:intl/intl.dart';
+import '../../../../core/services/supabase_service.dart';
 
 class ServicesScreen extends StatefulWidget {
   const ServicesScreen({super.key});
@@ -42,7 +44,7 @@ class _ServicesScreenState extends State<ServicesScreen>
       final response = await Supabase.instance.client
           .from('maintenance_requests')
           .select()
-          .eq('user_id', user.id)
+          .eq('reported_by', user.id)
           .order('created_at', ascending: false);
       return List<Map<String, dynamic>>.from(response);
     } catch (e) {
@@ -66,11 +68,11 @@ class _ServicesScreenState extends State<ServicesScreen>
         bottom: TabBar(
           controller: _tabController,
           labelColor: AppColors.primary600,
-          unselectedLabelColor: AppColors.textSecondary,
+          unselectedLabelColor: context.colorScheme.onSurfaceVariant,
           indicatorColor: AppColors.primary600,
           tabs: const [
             Tab(text: 'My Requests'),
-            Tab(text: 'Marketplace'),
+            Tab(text: 'Maintenance Trades'),
           ],
         ),
       ),
@@ -119,13 +121,13 @@ class _ServicesScreenState extends State<ServicesScreen>
                 Icon(
                   Icons.assignment_outlined,
                   size: 48,
-                  color: AppColors.textTertiary,
+                  color: context.colorScheme.outline,
                 ),
                 const SizedBox(height: AppSpacing.md),
                 Text(
                   'No requests items found',
                   style: AppTypography.bodyMedium.copyWith(
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                 ),
               ],
@@ -170,43 +172,103 @@ class _ServicesScreenState extends State<ServicesScreen>
     }
   }
 
+  IconData _getCategoryIcon(String category) {
+    switch (category.toLowerCase()) {
+      case 'plumber':
+        return Icons.plumbing_rounded;
+      case 'electrician':
+        return Icons.electrical_services_rounded;
+      case 'carpenter':
+        return Icons.handyman_rounded;
+      case 'pest control':
+        return Icons.pest_control_rounded;
+      case 'cleaner':
+        return Icons.cleaning_services_rounded;
+      case 'painter':
+        return Icons.format_paint_rounded;
+      default:
+        return Icons.build_rounded;
+    }
+  }
+
+  Color _getCategoryColor(String category) {
+    switch (category.toLowerCase()) {
+      case 'plumber':
+        return Colors.blue;
+      case 'electrician':
+        return Colors.orange;
+      case 'carpenter':
+        return Colors.brown;
+      case 'pest control':
+        return Colors.teal;
+      case 'cleaner':
+        return Colors.cyan;
+      case 'painter':
+        return Colors.purple;
+      default:
+        return AppColors.primary600;
+    }
+  }
+
   Widget _buildMarketplaceGrid() {
-    return GridView.count(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      crossAxisCount: 2,
-      crossAxisSpacing: AppSpacing.md,
-      mainAxisSpacing: AppSpacing.md,
-      childAspectRatio: 0.7,
-      children: [
-        _buildServiceItem(
-          title: 'House Cleaning',
-          price: '₦5,000/hr',
-          rating: 4.8,
-          icon: Icons.cleaning_services_rounded,
-          color: Colors.teal,
-        ),
-        _buildServiceItem(
-          title: 'Laundry',
-          price: '₦2,500/load',
-          rating: 4.5,
-          icon: Icons.local_laundry_service_rounded,
-          color: Colors.blue,
-        ),
-        _buildServiceItem(
-          title: 'Car Wash',
-          price: '₦3,000',
-          rating: 4.7,
-          icon: Icons.local_car_wash_rounded,
-          color: Colors.indigo,
-        ),
-        _buildServiceItem(
-          title: 'Pest Control',
-          price: 'Variable',
-          rating: 4.9,
-          icon: Icons.bug_report_rounded,
-          color: Colors.orange,
-        ),
-      ],
+    return FutureBuilder<List<Map<String, dynamic>>>(
+      future: SupabaseService().getServiceProviders(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        if (snapshot.hasError) {
+          return Center(child: Text('Error: ${snapshot.error}'));
+        }
+
+        final providers = snapshot.data ?? [];
+
+        if (providers.isEmpty) {
+          return Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                Icon(
+                  Icons.engineering_outlined,
+                  size: 48,
+                  color: context.colorScheme.outline,
+                ),
+                const SizedBox(height: AppSpacing.md),
+                Text(
+                  'No service providers found',
+                  style: AppTypography.bodyMedium.copyWith(
+                    color: context.colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ],
+            ),
+          );
+        }
+
+        return GridView.builder(
+          padding: const EdgeInsets.all(AppSpacing.lg),
+          gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+            crossAxisCount: 2,
+            crossAxisSpacing: AppSpacing.md,
+            mainAxisSpacing: AppSpacing.md,
+            childAspectRatio: 0.55, // Adjusted from 0.65 to fix remaining overflow
+          ),
+          itemCount: providers.length,
+          itemBuilder: (context, index) {
+            final provider = providers[index];
+            final category = provider['category'] ?? 'Service';
+            return _buildServiceItem(
+              companyName: provider['company_name'] ?? 'Provider',
+              category: category,
+              phone: provider['phone'] ?? '',
+              rating: (provider['rating'] as num?)?.toDouble() ?? 5.0,
+              icon: _getCategoryIcon(category),
+              color: _getCategoryColor(category),
+            );
+          },
+        );
+      },
     );
   }
 
@@ -228,7 +290,7 @@ class _ServicesScreenState extends State<ServicesScreen>
               Text(
                 id,
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.textTertiary,
+                  color: context.colorScheme.outline,
                 ),
               ),
               AppBadge(text: status, variant: badgeVariant, isSmall: true),
@@ -240,7 +302,7 @@ class _ServicesScreenState extends State<ServicesScreen>
           Text(
             category,
             style: AppTypography.bodySmall.copyWith(
-              color: AppColors.textSecondary,
+              color: context.colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppSpacing.md),
@@ -250,13 +312,13 @@ class _ServicesScreenState extends State<ServicesScreen>
               Text(
                 date,
                 style: AppTypography.labelSmall.copyWith(
-                  color: AppColors.textTertiary,
+                  color: context.colorScheme.outline,
                 ),
               ),
               Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 16,
-                color: AppColors.textTertiary,
+                color: context.colorScheme.outline,
               ),
             ],
           ),
@@ -266,8 +328,9 @@ class _ServicesScreenState extends State<ServicesScreen>
   }
 
   Widget _buildServiceItem({
-    required String title,
-    required String price,
+    required String companyName,
+    required String category,
+    required String phone,
     required double rating,
     required IconData icon,
     required Color color,
@@ -287,16 +350,17 @@ class _ServicesScreenState extends State<ServicesScreen>
           ),
           const SizedBox(height: AppSpacing.sm),
           Text(
-            title,
+            companyName,
             style: AppTypography.titleSmall,
             textAlign: TextAlign.center,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
           ),
           const SizedBox(height: 2),
           Text(
-            price,
+            category,
             style: AppTypography.labelMedium.copyWith(
-              color: AppColors.primary600,
-              fontWeight: FontWeight.bold,
+              color: context.colorScheme.onSurfaceVariant,
             ),
           ),
           const SizedBox(height: AppSpacing.xs),
@@ -308,6 +372,15 @@ class _ServicesScreenState extends State<ServicesScreen>
               Text(rating.toString(), style: AppTypography.labelSmall),
             ],
           ),
+          const SizedBox(height: AppSpacing.xs),
+          if (phone.isNotEmpty)
+            Text(
+              phone,
+              style: AppTypography.labelSmall.copyWith(
+                color: AppColors.primary600,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
         ],
       ),
     );

@@ -1,3 +1,4 @@
+import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
@@ -109,7 +110,7 @@ class _AmenitiesConfigScreenState extends State<AmenitiesConfigScreen> {
         .length;
 
     return Scaffold(
-      backgroundColor: AppColors.background,
+      backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
         title: const Text('Amenities Configuration'),
         backgroundColor: AppColors.adminPrimary,
@@ -193,7 +194,7 @@ class _AmenitiesConfigScreenState extends State<AmenitiesConfigScreen> {
         Text(
           label,
           style: AppTypography.labelSmall.copyWith(
-            color: AppColors.textSecondary,
+            color: context.colorScheme.onSurfaceVariant,
           ),
         ),
       ],
@@ -219,7 +220,7 @@ class _AmenitiesConfigScreenState extends State<AmenitiesConfigScreen> {
                   Container(
                     padding: const EdgeInsets.all(AppSpacing.xs),
                     decoration: BoxDecoration(
-                      color: AppColors.adminPrimary.withOpacity(0.1),
+                      color: AppColors.adminPrimary.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Icon(
@@ -236,8 +237,8 @@ class _AmenitiesConfigScreenState extends State<AmenitiesConfigScreen> {
                     ),
                     decoration: BoxDecoration(
                       color: isAvailable
-                          ? AppColors.success.withOpacity(0.1)
-                          : AppColors.warning.withOpacity(0.1),
+                          ? AppColors.success.withValues(alpha: 0.1)
+                          : AppColors.warning.withValues(alpha: 0.1),
                       borderRadius: BorderRadius.circular(AppRadius.sm),
                     ),
                     child: Text(
@@ -274,14 +275,14 @@ class _AmenitiesConfigScreenState extends State<AmenitiesConfigScreen> {
                   Icon(
                     Icons.access_time,
                     size: 12,
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: AppSpacing.xxxs),
                   Expanded(
                     child: Text(
                       amenity['operating_hours'],
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colorScheme.onSurfaceVariant,
                         fontSize: 11,
                       ),
                       maxLines: 1,
@@ -299,14 +300,14 @@ class _AmenitiesConfigScreenState extends State<AmenitiesConfigScreen> {
                   Icon(
                     Icons.attach_money,
                     size: 12,
-                    color: AppColors.textSecondary,
+                    color: context.colorScheme.onSurfaceVariant,
                   ),
                   const SizedBox(width: AppSpacing.xxxs),
                   Expanded(
                     child: Text(
                       amenity['pricing'],
                       style: AppTypography.labelSmall.copyWith(
-                        color: AppColors.textSecondary,
+                        color: context.colorScheme.onSurfaceVariant,
                         fontSize: 11,
                       ),
                       maxLines: 1,
