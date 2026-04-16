@@ -156,6 +156,7 @@ class _MoveInWizardScreenState extends State<MoveInWizardScreen> {
               content: Column(
                 children: [
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _selectedStreetId,
                     decoration: const InputDecoration(
                       labelText: 'Street',
@@ -164,7 +165,10 @@ class _MoveInWizardScreenState extends State<MoveInWizardScreen> {
                     items: _streets.map((street) {
                       return DropdownMenuItem<String>(
                         value: street['id'],
-                        child: Text('${street['name']} ${street['type']}'),
+                        child: Text(
+                          '${street['name']} ${street['type']}',
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       );
                     }).toList(),
                     onChanged: (value) {
@@ -178,6 +182,7 @@ class _MoveInWizardScreenState extends State<MoveInWizardScreen> {
                   ),
                   const SizedBox(height: AppSpacing.sm),
                   DropdownButtonFormField<String>(
+                    isExpanded: true,
                     initialValue: _selectedHouseId,
                     decoration: const InputDecoration(
                       labelText: 'House Number',

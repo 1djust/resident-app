@@ -6,10 +6,10 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../widgets/kpi_card.dart';
-import '../../../layout/main_layout.dart';
 import '../../../../widgets/loading/skeleton_loader.dart';
 import 'residents_management_screen.dart';
 import 'billing_dashboard_screen.dart';
+import '../../profile/screens/profile_screen.dart';
 import 'security_dashboard_screen.dart';
 import 'facilities_dashboard_screen.dart';
 import 'communications_dashboard_screen.dart';
@@ -30,6 +30,7 @@ class AdminDashboardScreen extends StatefulWidget {
 class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
   bool _isLoading = true;
   Map<String, dynamic> _stats = {};
+  List<Map<String, dynamic>> _activities = [];
 
   @override
   void initState() {
@@ -68,9 +69,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           .count(CountOption.exact);
       final int totalUnits = totalUnitsResponse.count;
 
-      // Active residents (assuming 1 active resident profile = 1 occupied unit is a simplification,
-      // but 'is_active' residents is a good proxy for occupancy count if units are 1:1)
-      // Better: Count unique unit_ids from active resident profiles
+      // Active residents
       final PostgrestResponse activeResidentsResponse = await supabase
           .from('profiles')
           .select()
@@ -84,7 +83,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           : 0;
 
       // 3. Maintenance Stats
-      // Open maintenance requests (not completed)
       int openMaintenance = 0;
       int criticalMaintenance = 0;
       int highMaintenance = 0;
@@ -108,7 +106,6 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             .length;
       } catch (e) {
         debugPrint('Error fetching maintenance stats: $e');
-        // Keep defaults if table doesn't exist
       }
 
       // 4. Monthly Collection
@@ -163,6 +160,9 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         debugPrint('Error fetching notifications: $e');
       }
 
+      // 7. Recent Activity Feed
+      final activities = await SupabaseService().getRecentActivityFeed();
+
       setState(() {
         _stats = {
           'pending': pendingCount,
@@ -177,6 +177,7 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
           'incidents_today': incidentsToday,
           'unread_notifications': unreadNotifications,
         };
+        _activities = activities;
         _isLoading = false;
       });
     } catch (e) {
@@ -233,12 +234,12 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
             },
           ),
           IconButton(
-            icon: const Icon(Icons.home),
-            tooltip: 'Switch to Resident View',
+            icon: const Icon(Icons.person_outline),
+            tooltip: 'Profile',
             onPressed: () {
-              Navigator.pushReplacement(
+              Navigator.push(
                 context,
-                MaterialPageRoute(builder: (context) => const MainLayout()),
+                MaterialPageRoute(builder: (context) => const ProfileScreen()),
               );
             },
           ),
@@ -452,29 +453,24 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                     Card(
                       child: Padding(
                         padding: const EdgeInsets.all(AppSpacing.sm),
-                        child: Column(
-                          children: [
-                            _buildActivityItem(
-                              icon: Icons.person_add,
-                              title: 'New resident moved in',
-                              subtitle: 'Unit 402 • 2 hours ago',
-                              color: AppColors.success,
-                            ),
-                            _buildActivityItem(
-                              icon: Icons.payment,
-                              title: 'Payment received',
-                              subtitle: '₦50,000 from Unit 305 • 3 hours ago',
-                              color: AppColors.adminPrimary,
-                            ),
-                            _buildActivityItem(
-                              icon: Icons.build,
-                              title: 'Maintenance request',
-                              subtitle:
-                                  'Plumbing issue in Unit 201 • 5 hours ago',
-                              color: AppColors.warning,
-                            ),
-                          ],
-                        ),
+                        child: _activities.isEmpty
+                            ? const Center(
+                                child: Padding(
+                                  padding: EdgeInsets.all(AppSpacing.md),
+                                  child: Text('No recent activity'),
+                                ),
+                              )
+                            : Column(
+                                children: _activities.map((activity) {
+                                  final config = _getActivityConfig(activity['type']);
+                                  return _buildActivityItem(
+                                    icon: config['icon'] as IconData,
+                                    title: activity['title'] as String,
+                                    subtitle: '${activity['subtitle']} • ${_formatTimestamp(activity['created_at'] as DateTime)}',
+                                    color: config['color'] as Color,
+                                  );
+                                }).toList(),
+                              ),
                       ),
                     ),
                   ],
@@ -545,6 +541,8 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
                   style: AppTypography.bodySmall.copyWith(
                     color: context.colorScheme.onSurfaceVariant,
                   ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
@@ -552,5 +550,37 @@ class _AdminDashboardScreenState extends State<AdminDashboardScreen> {
         ],
       ),
     );
+  }
+
+  String _formatTimestamp(DateTime timestamp) {
+    final now = DateTime.now();
+    final difference = now.difference(timestamp);
+
+    if (difference.inSeconds < 60) {
+      return 'just now';
+    } else if (difference.inMinutes < 60) {
+      return '${difference.inMinutes}m ago';
+    } else if (difference.inHours < 24) {
+      return '${difference.inHours}h ago';
+    } else if (difference.inDays < 7) {
+      return '${difference.inDays}d ago';
+    } else {
+      return '${timestamp.day}/${timestamp.month}';
+    }
+  }
+
+  Map<String, dynamic> _getActivityConfig(String type) {
+    switch (type) {
+      case 'resident_joined':
+        return {'icon': Icons.person_add, 'color': AppColors.success};
+      case 'payment_received':
+        return {'icon': Icons.payment, 'color': AppColors.adminPrimary};
+      case 'maintenance_request':
+        return {'icon': Icons.build, 'color': AppColors.warning};
+      case 'incident_reported':
+        return {'icon': Icons.notification_important, 'color': AppColors.error};
+      default:
+        return {'icon': Icons.info, 'color': AppColors.info};
+    }
   }
 }

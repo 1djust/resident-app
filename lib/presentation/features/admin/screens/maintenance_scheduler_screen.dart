@@ -62,8 +62,8 @@ class _MaintenanceSchedulerScreenState
       setState(() {
         _maintenanceTasks = tasks.map((task) {
           // Flatten/Map data to match UI expectations
-          final dateStr = task['scheduled_date'] ?? task['created_at'];
-          final date = DateTime.parse(dateStr).toLocal();
+          final dateStr = (task['scheduled_date'] ?? task['created_at']) as String?;
+          final date = DateTime.tryParse(dateStr ?? '') ?? DateTime.now();
 
           return {
             'id': task['id'],
@@ -103,6 +103,69 @@ class _MaintenanceSchedulerScreenState
       _selectedMonth = DateTime(_selectedMonth.year, _selectedMonth.month + 1);
     });
     _loadMaintenanceTasks();
+  }
+
+  Future<void> _showEditModal(Map<String, dynamic> task) async {
+    final result = await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (context) => AddMaintenanceModal(request: task),
+    );
+
+    if (result == true) {
+      _loadMaintenanceTasks();
+    }
+  }
+
+  Future<void> _showAssignModal(Map<String, dynamic> task) async {
+    final selectedTrader = await showDialog<String>(
+      context: context,
+      builder: (context) => _TraderSelectionDialog(
+        initialValue: task['assigned_to'] != 'Unassigned' ? task['assigned_to'] : null,
+      ),
+    );
+
+    if (selectedTrader != null) {
+      try {
+        await SupabaseService().assignMaintenanceRequest(
+          task['id'],
+          selectedTrader,
+        );
+        await _loadMaintenanceTasks();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Trader assigned successfully')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.error),
+          );
+        }
+      }
+    }
+  }
+
+  Future<void> _markAsComplete(String taskId) async {
+    try {
+      await SupabaseService().updateMaintenanceRequestStatus(taskId, 'completed');
+      _loadMaintenanceTasks();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Task marked as completed'),
+            backgroundColor: AppColors.success,
+          ),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e'), backgroundColor: AppColors.error),
+        );
+      }
+    }
   }
 
   @override
@@ -359,24 +422,18 @@ class _MaintenanceSchedulerScreenState
               spacing: AppSpacing.xs,
               children: [
                 TextButton.icon(
-                  onPressed: () {
-                    // TODO: Edit task
-                  },
+                  onPressed: () => _showEditModal(task),
                   icon: const Icon(Icons.edit, size: 16),
                   label: const Text('Edit'),
                 ),
                 TextButton.icon(
-                  onPressed: () {
-                    // TODO: Assign vendor
-                  },
+                  onPressed: () => _showAssignModal(task),
                   icon: const Icon(Icons.assignment_ind, size: 16),
                   label: const Text('Assign'),
                 ),
                 if (task['status'] != 'completed')
                   TextButton.icon(
-                    onPressed: () {
-                      // TODO: Mark complete
-                    },
+                    onPressed: () => _markAsComplete(task['id']),
                     icon: const Icon(Icons.check_circle, size: 16),
                     label: const Text('Complete'),
                     style: TextButton.styleFrom(
@@ -420,6 +477,7 @@ class _MaintenanceSchedulerScreenState
   Color _getStatusColor(String status) {
     switch (status) {
       case 'scheduled':
+      case 'assigned':
         return AppColors.adminPrimary;
       case 'in_progress':
         return AppColors.warning;
@@ -448,5 +506,90 @@ class _MaintenanceSchedulerScreenState
       'December',
     ];
     return '${months[date.month - 1]} ${date.year}';
+  }
+}
+
+class _TraderSelectionDialog extends StatefulWidget {
+  final String? initialValue;
+  const _TraderSelectionDialog({this.initialValue});
+
+  @override
+  State<_TraderSelectionDialog> createState() => _TraderSelectionDialogState();
+}
+
+class _TraderSelectionDialogState extends State<_TraderSelectionDialog> {
+  List<Map<String, dynamic>> _traders = [];
+  bool _isLoading = true;
+  String? _selectedTrader;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadTraders();
+    _selectedTrader = widget.initialValue;
+  }
+
+  Future<void> _loadTraders() async {
+    try {
+      final traders = await SupabaseService().getServiceProviders();
+      setState(() {
+        _traders = traders;
+        _isLoading = false;
+      });
+    } catch (e) {
+      if (mounted) setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return AlertDialog(
+      title: const Text('Select Service Provider'),
+      content: _isLoading
+          ? const SizedBox(
+              height: 100,
+              child: Center(child: CircularProgressIndicator()),
+            )
+          : _traders.isEmpty
+              ? const Text('No onboarded traders found. Please onboard traders first.')
+              : SizedBox(
+                  width: double.maxFinite,
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    itemCount: _traders.length,
+                    itemBuilder: (context, index) {
+                      final trader = _traders[index];
+                      final name = trader['company_name'] ?? 'Unknown';
+                      final category = trader['category'] ?? '';
+                      
+                      return RadioListTile<String>(
+                        title: Text(name),
+                        subtitle: Text(category),
+                        value: name,
+                        groupValue: _selectedTrader,
+                        onChanged: (value) {
+                          setState(() => _selectedTrader = value);
+                        },
+                      );
+                    },
+                  ),
+                ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: const Text('Cancel'),
+        ),
+        ElevatedButton(
+          onPressed: _selectedTrader == null
+              ? null
+              : () => Navigator.pop(context, _selectedTrader),
+          style: ElevatedButton.styleFrom(
+            backgroundColor: AppColors.adminPrimary,
+            foregroundColor: Colors.white,
+          ),
+          child: const Text('Assign'),
+        ),
+      ],
+    );
   }
 }

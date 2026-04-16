@@ -261,8 +261,8 @@ class _VisitorsScreenState extends State<VisitorsScreen> {
   }
 
   Widget _buildActiveVisitors() {
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: SupabaseService().getVisitors(status: 'pre_approved'),
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: SupabaseService().streamVisitors(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
@@ -270,7 +270,10 @@ class _VisitorsScreenState extends State<VisitorsScreen> {
         if (snapshot.hasError) {
           return Center(child: Text('Error: ${snapshot.error}'));
         }
-        final visitors = snapshot.data ?? [];
+        final allVisitors = snapshot.data ?? [];
+        final visitors =
+            allVisitors.where((v) => v['status'] == 'pre_approved').toList();
+
         if (visitors.isEmpty) {
           return const Center(child: Text('No active visitors'));
         }
@@ -295,13 +298,19 @@ class _VisitorsScreenState extends State<VisitorsScreen> {
   }
 
   Widget _buildHistory() {
-    return FutureBuilder<List<Map<String, dynamic>>>(
-      future: SupabaseService().getVisitors(status: 'checked_out'),
+    return StreamBuilder<List<Map<String, dynamic>>>(
+      stream: SupabaseService().streamVisitors(),
       builder: (context, snapshot) {
         if (snapshot.connectionState == ConnectionState.waiting) {
           return const Center(child: CircularProgressIndicator());
         }
-        final visitors = snapshot.data ?? [];
+        if (snapshot.hasError) {
+          return Center(child: Text('Error: ${snapshot.error}'));
+        }
+        final allVisitors = snapshot.data ?? [];
+        final visitors =
+            allVisitors.where((v) => v['status'] != 'pre_approved').toList();
+
         if (visitors.isEmpty) {
           return const Center(child: Text('No history'));
         }
@@ -314,8 +323,11 @@ class _VisitorsScreenState extends State<VisitorsScreen> {
                     name: v['name'] ?? 'Unknown',
                     status: 'Visited: ${v['arrival_date']}',
                     badgeVariant: AppBadgeVariant.neutral,
-                    badgeText: 'Completed',
-                    showAction: true,
+                    badgeText: v['status'] == 'checked_in'
+                        ? 'Checked In'
+                        : 'Completed',
+                    showAction: v['status'] == 'completed' ||
+                        v['status'] == 'checked_out',
                   ),
                 ),
               )

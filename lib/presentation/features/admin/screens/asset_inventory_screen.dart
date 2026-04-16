@@ -232,7 +232,9 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
 
   Widget _buildAssetCard(Map<String, dynamic> asset) {
     final condition = asset['condition'] as String;
-    final warrantyExpiry = DateTime.parse(asset['warranty_expiry']);
+    final warrantyExpiry = asset['warranty_expiry'] != null 
+        ? DateTime.parse(asset['warranty_expiry']) 
+        : DateTime.now().add(const Duration(days: 365));
     final daysUntilExpiry = warrantyExpiry.difference(DateTime.now()).inDays;
     final isExpiringSoon = daysUntilExpiry <= 30 && daysUntilExpiry >= 0;
     final isExpired = daysUntilExpiry < 0;
@@ -433,7 +435,9 @@ class _AssetInventoryScreenState extends State<AssetInventoryScreen> {
 
   int _getExpiringWarrantiesCount() {
     return _assets.where((asset) {
-      final warrantyExpiry = DateTime.parse(asset['warranty_expiry']);
+      final warrantyExpiry = asset['warranty_expiry'] != null 
+          ? DateTime.parse(asset['warranty_expiry']) 
+          : DateTime.now().add(const Duration(days: 365));
       final daysUntilExpiry = warrantyExpiry.difference(DateTime.now()).inDays;
       return daysUntilExpiry <= 30;
     }).length;

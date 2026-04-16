@@ -5,9 +5,10 @@ import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/services/supabase_service.dart';
-import '../widgets/active_shift_card.dart';
-import '../widgets/guard_stats_row.dart';
 import '../widgets/visitor_queue_item.dart';
+import '../layout/guard_main_layout.dart';
+import 'guard_notifications_screen.dart';
+
 
 class GuardDashboardScreen extends StatefulWidget {
   const GuardDashboardScreen({super.key});
@@ -19,12 +20,13 @@ class GuardDashboardScreen extends StatefulWidget {
 class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
   final _supabase = Supabase.instance.client;
   Map<String, dynamic>? _profile;
-  Map<String, dynamic>? _stats;
-  Map<String, dynamic>? _activePatrol;
+  // Map<String, dynamic>? _activePatrol;
+  Map<String, dynamic>? _activeAttendance;
 
   List<Map<String, dynamic>> _visitors = [];
   bool _isLoadingVisitors = true;
   RealtimeChannel? _visitorsChannel;
+  RealtimeChannel? _incidentsChannel;
 
   @override
   void initState() {
@@ -39,6 +41,9 @@ class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
     if (_visitorsChannel != null) {
       _supabase.removeChannel(_visitorsChannel!);
     }
+    if (_incidentsChannel != null) {
+      _supabase.removeChannel(_incidentsChannel!);
+    }
     super.dispose();
   }
 
@@ -46,19 +51,57 @@ class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
     final user = _supabase.auth.currentUser;
     if (user != null) {
       final profile = await SupabaseService().getProfile();
-      final stats = await SupabaseService().getGuardStats(user.id);
-      final patrol = await SupabaseService().getCurrentPatrol(user.id);
+      // final patrol = await SupabaseService().getCurrentPatrol(user.id);
+      final attendance = await SupabaseService().getActiveAttendanceLog(user.id);
 
       if (mounted) {
         setState(() {
           _profile = profile;
-          _stats = stats;
-          _activePatrol = patrol;
+          // _activePatrol = patrol;
+          _activeAttendance = attendance;
         });
       }
     }
   }
 
+  Future<void> _clockIn() async {
+    try {
+      await SupabaseService().clockIn();
+      await _fetchData();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Clocked In successfully')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
+  }
+
+  Future<void> _clockOut() async {
+    if (_activeAttendance == null) return;
+    try {
+      await SupabaseService().clockOut(_activeAttendance!['id']);
+      await _fetchData();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Clocked Out successfully')),
+        );
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    }
+  }
+
+  /*
   Future<void> _startPatrol() async {
     try {
       await SupabaseService().startPatrol();
@@ -95,6 +138,7 @@ class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
       }
     }
   }
+  */
 
   Future<void> _loadVisitors() async {
     setState(() {
@@ -123,11 +167,13 @@ class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
   }
 
   void _setupRealtimeSubscription() {
-    _visitorsChannel = _supabase.channel('public:visitors').onPostgresChanges(
+    debugPrint('Setting up guard dashboard real-time subscriptions...');
+    _visitorsChannel = _supabase.channel('visitors_dashboard_realtime').onPostgresChanges(
       event: PostgresChangeEvent.insert,
       schema: 'public',
       table: 'visitors',
       callback: (payload) {
+        debugPrint('VISITORS REALTIME EVENT: ${payload.eventType}');
         final newRecord = payload.newRecord;
         if (mounted) {
           final visitorName = newRecord['name'] ?? 'A new visitor';
@@ -140,10 +186,47 @@ class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
             ),
           );
           _loadVisitors();
-          _fetchData(); // Refresh stats if there are any
         }
       },
-    )..subscribe();
+    )..subscribe((status, error) {
+      debugPrint('Visitors dashboard subscription status: $status');
+      if (error != null) debugPrint('Visitors dashboard subscription error: $error');
+    });
+
+    _incidentsChannel = _supabase.channel('incidents_dashboard_realtime').onPostgresChanges(
+      event: PostgresChangeEvent.all,
+      schema: 'public',
+      table: 'incidents',
+      callback: (payload) {
+        debugPrint('INCIDENTS DASHBOARD REALTIME EVENT: ${payload.eventType}');
+        if (mounted) {
+          if (payload.eventType == PostgresChangeEvent.insert) {
+            final newIncident = payload.newRecord;
+            final title = newIncident['title'] ?? 'New Incident';
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text('ALERT: Incident Reported - $title'),
+                backgroundColor: AppColors.error,
+                behavior: SnackBarBehavior.floating,
+                duration: const Duration(seconds: 8),
+                action: SnackBarAction(
+                  label: 'VIEW',
+                  textColor: Colors.white,
+                  onPressed: () {
+                    // Switch to the Incidents tab (index 3)
+                    GuardMainLayout.layoutKey.currentState?.switchToTab(3);
+                  },
+                ),
+              ),
+            );
+          }
+          _fetchData(); // Refresh stats
+        }
+      },
+    )..subscribe((status, error) {
+      debugPrint('Incidents dashboard subscription status: $status');
+      if (error != null) debugPrint('Incidents dashboard subscription error: $error');
+    });
   }
 
   Future<void> _updateVisitorStatus(String id, String status) async {
@@ -176,6 +259,7 @@ class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
     return Scaffold(
       backgroundColor: context.theme.scaffoldBackgroundColor,
       appBar: AppBar(
+        automaticallyImplyLeading: false,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -193,6 +277,27 @@ class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
           ],
         ),
         actions: [
+          StreamBuilder<int>(
+            stream: SupabaseService().streamUnreadNotificationsCount(),
+            builder: (context, snapshot) {
+              final unreadCount = snapshot.data ?? 0;
+              return IconButton(
+                icon: Badge(
+                  label: Text('$unreadCount'),
+                  isLabelVisible: unreadCount > 0,
+                  child: const Icon(Icons.notifications_outlined),
+                ),
+                onPressed: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => const GuardNotificationsScreen(),
+                    ),
+                  ).then((_) => _fetchData()); // Refresh on return
+                },
+              );
+            },
+          ),
           Container(
             margin: const EdgeInsets.only(right: 16),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -230,18 +335,14 @@ class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              ActiveShiftCard(
-                patrol: _activePatrol,
-                onStartPatrol: _startPatrol,
-                onEndPatrol: _endPatrol,
-              ),
+              _buildAttendanceCard(),
+              // const SizedBox(height: AppSpacing.lg),
+              // ActiveShiftCard(
+              //   patrol: _activePatrol,
+              //   onStartPatrol: _startPatrol,
+              //   onEndPatrol: _endPatrol,
+              // ),
               const SizedBox(height: AppSpacing.lg),
-              GuardStatsRow(
-                visitorCount: _stats?['visitors'] ?? 0,
-                incidentCount: _stats?['incidents'] ?? 0,
-                alertCount: _stats?['alerts'] ?? 0,
-              ),
-              const SizedBox(height: AppSpacing.xl),
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -324,8 +425,78 @@ class _GuardDashboardScreenState extends State<GuardDashboardScreen> {
 
   String _getTimeText(String? timestamp) {
     if (timestamp == null) return '';
-    final diff = DateTime.now().difference(DateTime.parse(timestamp));
+    final date = DateTime.tryParse(timestamp);
+    if (date == null) return 'N/A';
+    final diff = DateTime.now().difference(date);
     if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
     return '${diff.inHours}h ago';
+  }
+
+  Widget _buildAttendanceCard() {
+    final isClockedIn = _activeAttendance != null;
+    final clockInTime = isClockedIn
+        ? DateTime.tryParse(_activeAttendance!['clock_in'] ?? '')
+        : null;
+
+    return Container(
+      padding: const EdgeInsets.all(AppSpacing.md),
+      decoration: BoxDecoration(
+        color: AppColors.surface,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: AppColors.outline),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.05),
+            blurRadius: 10,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Icon(
+                isClockedIn ? Icons.timer : Icons.timer_off,
+                color: isClockedIn ? AppColors.success : AppColors.secondary600,
+                size: 24,
+              ),
+              const SizedBox(width: AppSpacing.sm),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      isClockedIn ? 'On Duty' : 'Off Duty',
+                      style: AppTypography.titleMedium.copyWith(
+                        color: isClockedIn ? AppColors.success : null,
+                      ),
+                    ),
+                    if (isClockedIn && clockInTime != null)
+                      Text(
+                        'Clocked in at ${_formatClockTime(clockInTime)}',
+                        style: AppTypography.bodySmall,
+                      ),
+                  ],
+                ),
+              ),
+              ElevatedButton(
+                onPressed: isClockedIn ? _clockOut : _clockIn,
+                style: ElevatedButton.styleFrom(
+                  backgroundColor:
+                      isClockedIn ? AppColors.error : AppColors.primary600,
+                  foregroundColor: Colors.white,
+                ),
+                child: Text(isClockedIn ? 'Clock Out' : 'Clock In'),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _formatClockTime(DateTime time) {
+    return '${time.hour.toString().padLeft(2, '0')}:${time.minute.toString().padLeft(2, '0')}';
   }
 }

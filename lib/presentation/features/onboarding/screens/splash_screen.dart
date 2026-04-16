@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:animate_do/animate_do.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_typography.dart';
+import '../../../../core/config/backend_config.dart';
 import 'unit_verification_screen.dart';
 import 'pending_approval_screen.dart';
 import '../../../../core/services/supabase_service.dart';
 import 'role_selection_screen.dart';
 import '../../../layout/main_layout.dart';
 import '../../admin/screens/admin_dashboard_screen.dart' as features;
+import '../../../../main.dart' show passwordRecoveryDetected;
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -29,51 +31,78 @@ class _SplashScreenState extends State<SplashScreen> {
 
     if (!mounted) return;
 
-    final session = SupabaseService().client.auth.currentSession;
-    if (session != null) {
-      // User is logged in, check if they have a profile
-      final profile = await SupabaseService().getProfile();
+    // If a password recovery event was already detected, do NOT navigate.
+    // The auth state listener in main.dart will handle routing to ResetPasswordScreen.
+    if (passwordRecoveryDetected.value) {
+      debugPrint('SplashScreen: Password recovery in progress, skipping normal navigation');
+      return;
+    }
 
-      if (!mounted) return;
+    try {
+      if (!BackendConfig.isConfigured) {
+        throw Exception('Supabase is not configured. Please provide SUPABASE_URL and SUPABASE_ANON_KEY via --dart-define.');
+      }
 
-      if (profile != null) {
-        // Profile exists, check role and status
-        final role = profile['role'];
-        final isActive = profile['is_active'] == true;
+      final session = SupabaseService().client.auth.currentSession;
+      if (session != null) {
+        // Double-check: recovery event might have fired during the delay
+        if (passwordRecoveryDetected.value) {
+          debugPrint('SplashScreen: Password recovery detected after session check, skipping navigation');
+          return;
+        }
+        // User is logged in, check if they have a profile
+        final profile = await SupabaseService().getProfile();
 
-        if (role == 'admin' ||
-            role == 'property_manager' ||
-            role == 'estate_manager') {
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(
-              builder: (context) => const features.AdminDashboardScreen(),
-            ),
-          );
-        } else if (isActive) {
-          // Approved resident/guard
-          Navigator.of(context).pushReplacement(
-            MaterialPageRoute(builder: (context) => const MainLayout()),
-          );
+        if (!mounted) return;
+
+        if (profile != null) {
+          // Profile exists, check role and status
+          final role = profile['role'];
+          final isActive = profile['is_active'] == true;
+
+          if (role == 'admin' ||
+              role == 'property_manager' ||
+              role == 'estate_manager') {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => const features.AdminDashboardScreen(),
+              ),
+            );
+          } else if (isActive) {
+            // Approved resident/guard
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(builder: (context) => const MainLayout()),
+            );
+          } else {
+            // Profile exists but not active/approved
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => const PendingApprovalScreen(),
+              ),
+            );
+          }
         } else {
-          // Profile exists but not active/approved
+          // No profile, go to Onboarding
           Navigator.of(context).pushReplacement(
             MaterialPageRoute(
-              builder: (context) => const PendingApprovalScreen(),
+              builder: (context) => const UnitVerificationScreen(),
             ),
           );
         }
       } else {
-        // No profile, go to Onboarding
+        // Not logged in
         Navigator.of(context).pushReplacement(
-          MaterialPageRoute(
-            builder: (context) => const UnitVerificationScreen(),
-          ),
+          MaterialPageRoute(builder: (context) => const RoleSelectionScreen()),
         );
       }
-    } else {
-      // Not logged in
-      Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const RoleSelectionScreen()),
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error: $e'),
+          backgroundColor: Colors.red,
+          duration: const Duration(days: 1),
+        ),
       );
     }
   }
@@ -95,17 +124,12 @@ class _SplashScreenState extends State<SplashScreen> {
             children: [
               FadeInDown(
                 duration: const Duration(milliseconds: 1000),
-                child: Container(
-                  width: 100,
-                  height: 100,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    shape: BoxShape.circle,
-                  ),
-                  child: const Icon(
-                    Icons.security_rounded, // Placeholder for Shield+Home
-                    size: 60,
-                    color: Colors.white,
+                child: SizedBox(
+                  width: 120,
+                  height: 120,
+                  child: Image.asset(
+                    'assets/images/light_city.png',
+                    fit: BoxFit.contain,
                   ),
                 ),
               ),
@@ -116,7 +140,7 @@ class _SplashScreenState extends State<SplashScreen> {
                 child: Column(
                   children: [
                     Text(
-                      'JustIn',
+                      'Light City',
                       style: AppTypography.displayLarge.copyWith(
                         color: Colors.white,
                       ),

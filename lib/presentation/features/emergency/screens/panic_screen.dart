@@ -114,7 +114,7 @@ class _PanicScreenState extends State<PanicScreen> {
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: AppSpacing.xl),
                 child: Text(
-                  'Security and emergency contacts will be notified immediately.',
+                  'Security and your emergency contacts will be notified immediately.',
                   textAlign: TextAlign.center,
                   style: AppTypography.bodyLarge.copyWith(color: Colors.white),
                 ),

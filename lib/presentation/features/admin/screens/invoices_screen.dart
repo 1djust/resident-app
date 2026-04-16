@@ -5,7 +5,10 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../widgets/loading/skeleton_loader.dart';
 import '../../../../widgets/feedback/empty_state.dart';
+import '../../../../core/services/supabase_service.dart';
 import '../widgets/payment_recording_modal.dart';
+import 'create_invoice_screen.dart';
+import 'invoice_detail_screen.dart';
 
 class InvoicesScreen extends StatefulWidget {
   const InvoicesScreen({super.key});
@@ -30,52 +33,14 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // TODO: Replace with actual Supabase query
-      await Future.delayed(const Duration(seconds: 1));
+      final invoices = await SupabaseService().getAllInvoices();
 
-      // Placeholder data
-      setState(() {
-        _invoices = [
-          {
-            'id': '1',
-            'invoice_number': 'INV-2024-001',
-            'resident_name': 'John Doe',
-            'unit': 'A-101',
-            'amount': 50000,
-            'due_date': '2024-02-15',
-            'status': 'paid',
-            'paid_date': '2024-02-12',
-          },
-          {
-            'id': '2',
-            'invoice_number': 'INV-2024-002',
-            'resident_name': 'Jane Smith',
-            'unit': 'B-203',
-            'amount': 55000,
-            'due_date': '2024-02-20',
-            'status': 'pending',
-          },
-          {
-            'id': '3',
-            'invoice_number': 'INV-2024-003',
-            'resident_name': 'Mike Johnson',
-            'unit': 'A-305',
-            'amount': 50000,
-            'due_date': '2024-02-10',
-            'status': 'overdue',
-          },
-          {
-            'id': '4',
-            'invoice_number': 'INV-2024-004',
-            'resident_name': 'Sarah Williams',
-            'unit': 'C-102',
-            'amount': 52000,
-            'due_date': '2024-02-25',
-            'status': 'pending',
-          },
-        ];
-        _isLoading = false;
-      });
+      if (mounted) {
+        setState(() {
+          _invoices = invoices;
+          _isLoading = false;
+        });
+      }
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
@@ -104,9 +69,16 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       filtered = filtered.where((inv) {
         final invoiceNumber =
             inv['invoice_number']?.toString().toLowerCase() ?? '';
+        final resident = inv['resident'];
         final residentName =
-            inv['resident_name']?.toString().toLowerCase() ?? '';
-        final unit = inv['unit']?.toString().toLowerCase() ?? '';
+            resident != null ? resident['full_name']?.toString().toLowerCase() ?? '' : '';
+        String unit = '';
+        if (resident != null && resident['houses'] != null) {
+          final houses = resident['houses'];
+          if (houses is Map && houses['house_number'] != null) {
+            unit = houses['house_number'].toString().toLowerCase();
+          }
+        }
         final query = _searchQuery.toLowerCase();
 
         return invoiceNumber.contains(query) ||
@@ -124,9 +96,12 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
       await Future.delayed(const Duration(milliseconds: 500));
 
       if (mounted) {
+        final resident = invoice['resident'];
+        final residentName = resident != null ? resident['full_name'] : 'Resident';
+        
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Reminder sent to ${invoice['resident_name']}'),
+            content: Text('Reminder sent to $residentName'),
             backgroundColor: AppColors.success,
           ),
         );
@@ -231,7 +206,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 ),
                 _buildStatItem(
                   'Amount',
-                  '₦${(_filteredInvoices.fold(0, (sum, inv) => sum + (inv['amount'] as int)) / 1000).toStringAsFixed(0)}K',
+                  '₦${(_filteredInvoices.fold(0, (sum, inv) => sum + (inv['amount'] as num).toInt()) / 1000).toStringAsFixed(0)}K',
                   AppColors.success,
                 ),
               ],
@@ -253,12 +228,40 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                       itemCount: _filteredInvoices.length,
                       itemBuilder: (context, index) {
                         final invoice = _filteredInvoices[index];
-                        return _buildInvoiceCard(invoice);
+                        return InkWell(
+                          onTap: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => InvoiceDetailScreen(
+                                  paymentId: invoice['id'],
+                                  initialData: invoice,
+                                ),
+                              ),
+                            ).then((_) => _loadInvoices());
+                          },
+                          child: _buildInvoiceCard(invoice),
+                        );
                       },
                     ),
                   ),
           ),
         ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        onPressed: () async {
+          final result = await Navigator.push(
+            context,
+            MaterialPageRoute(
+              builder: (context) => const CreateInvoiceScreen(),
+            ),
+          );
+          if (result == true) {
+            _loadInvoices();
+          }
+        },
+        backgroundColor: AppColors.adminPrimary,
+        child: const Icon(Icons.add, color: Colors.white),
       ),
     );
   }
@@ -305,6 +308,16 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
     final status = invoice['status'] as String;
     final isOverdue = status == 'overdue';
     final isPaid = status == 'paid';
+    
+    final resident = invoice['resident'];
+    final residentName = resident != null ? resident['full_name'] : 'Unknown';
+    String unit = 'N/A';
+    if (resident != null && resident['houses'] != null) {
+      final houses = resident['houses'];
+      if (houses is Map && houses['house_number'] != null) {
+        unit = houses['house_number'].toString();
+      }
+    }
 
     return Card(
       margin: const EdgeInsets.only(bottom: AppSpacing.sm),
@@ -320,14 +333,14 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        invoice['invoice_number'],
+                        invoice['invoice_number'] ?? 'INV-UNKNOWN',
                         style: AppTypography.titleMedium.copyWith(
                           fontWeight: FontWeight.bold,
                         ),
                       ),
                       const SizedBox(height: AppSpacing.xxxs),
                       Text(
-                        '${invoice['resident_name']} • Unit ${invoice['unit']}',
+                        '$residentName • Unit $unit',
                         style: AppTypography.bodySmall.copyWith(
                           color: context.colorScheme.onSurfaceVariant,
                         ),
@@ -375,7 +388,7 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
                 ),
                 const Spacer(),
                 Text(
-                  '₦${(invoice['amount'] as int).toStringAsFixed(0)}',
+                  '₦${(invoice['amount'] as num).toInt().toStringAsFixed(0)}',
                   style: AppTypography.titleMedium.copyWith(
                     fontWeight: FontWeight.bold,
                     color: AppColors.adminPrimary,
@@ -409,10 +422,18 @@ class _InvoicesScreenState extends State<InvoicesScreen> {
               children: [
                 TextButton.icon(
                   onPressed: () {
-                    // TODO: View PDF
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(
+                        builder: (context) => InvoiceDetailScreen(
+                          paymentId: invoice['id'],
+                          initialData: invoice,
+                        ),
+                      ),
+                    ).then((_) => _loadInvoices());
                   },
                   icon: const Icon(Icons.picture_as_pdf, size: 16),
-                  label: const Text('View PDF'),
+                  label: const Text('View Invoice'),
                 ),
                 if (!isPaid) ...[
                   TextButton.icon(

@@ -1,5 +1,6 @@
 import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
+
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -21,6 +22,7 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
   final _passwordController = TextEditingController();
   String? _selectedShift;
   bool _isLoading = false;
+  bool _obscurePassword = true;
   final _rateLimiter = LoginRateLimiter();
 
   final List<String> _shifts = [
@@ -34,6 +36,63 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
     _emailController.dispose();
     _passwordController.dispose();
     super.dispose();
+  }
+
+  Future<void> _handleForgotPassword() async {
+    final email = _emailController.text.trim();
+
+    if (email.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Please enter your email address first'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+      return;
+    }
+
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Reset Password'),
+        content: Text(
+          'We will send a password reset link to:\n$email',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Send'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+
+    try {
+      await SupabaseService().client.auth.resetPasswordForEmail(
+        email,
+        redirectTo: 'com.justin.justin://login-callback',
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Password reset link sent! Check your email.'),
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error: ${e.toString()}'),
+          backgroundColor: AppColors.error,
+        ),
+      );
+    }
   }
 
   Future<void> _handleClockIn() async {
@@ -95,14 +154,14 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
       // 3. Navigate to Guard Dashboard
       _rateLimiter.reset();
       Navigator.of(context).pushReplacement(
-        MaterialPageRoute(builder: (context) => const GuardMainLayout()),
+        MaterialPageRoute(builder: (context) => GuardMainLayout(key: GuardMainLayout.layoutKey)),
       );
     } catch (e) {
       if (mounted) {
         _rateLimiter.recordFailure();
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text(ErrorSanitizer.sanitize(e)),
+            content: Text(e.toString()), // Temporarily show raw error
             backgroundColor: AppColors.error,
           ),
         );
@@ -170,7 +229,30 @@ class _GuardLoginScreenState extends State<GuardLoginScreen> {
                 label: 'Password',
                 hint: 'Enter password',
                 prefixIcon: const Icon(Icons.lock_outline),
-                obscureText: true,
+                obscureText: _obscurePassword,
+                suffixIcon: IconButton(
+                  icon: Icon(
+                    _obscurePassword
+                        ? Icons.visibility_off_outlined
+                        : Icons.visibility_outlined,
+                  ),
+                  onPressed: () {
+                    setState(() => _obscurePassword = !_obscurePassword);
+                  },
+                ),
+              ),
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton(
+                  onPressed: _handleForgotPassword,
+                  child: Text(
+                    'Forgot Password?',
+                    style: AppTypography.bodySmall.copyWith(
+                      color: AppColors.secondary600,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
               ),
               const SizedBox(height: AppSpacing.md),
 

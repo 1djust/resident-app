@@ -110,7 +110,8 @@ class _UnitVerificationScreenState extends State<UnitVerificationScreen> {
       );
 
       // Create notification for admins
-      await SupabaseService().createNotification(
+      await SupabaseService().notifyUsersByRoles(
+        roles: ['property_manager', 'admin', 'estate_manager'],
         title: 'New Resident Request',
         message:
             '${_nameController.text.trim()} has requested access for a unit.',
@@ -150,6 +151,28 @@ class _UnitVerificationScreenState extends State<UnitVerificationScreen> {
         leading: IconButton(
           icon: const Icon(Icons.arrow_back),
           onPressed: () async {
+            final bool? confirm = await showDialog<bool>(
+              context: context,
+              builder: (BuildContext context) {
+                return AlertDialog(
+                  title: const Text('Sign Out'),
+                  content: const Text('Are you sure you want to leave the application?'),
+                  actions: <Widget>[
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(false),
+                      child: const Text('Cancel'),
+                    ),
+                    TextButton(
+                      onPressed: () => Navigator.of(context).pop(true),
+                      child: const Text('Sign Out', style: TextStyle(color: AppColors.error)),
+                    ),
+                  ],
+                );
+              },
+            );
+
+            if (confirm != true) return;
+
             await SupabaseService().client.auth.signOut();
             if (context.mounted) {
               Navigator.of(context).pushReplacement(
@@ -245,7 +268,7 @@ class _UnitVerificationScreenState extends State<UnitVerificationScreen> {
                             : _houses.map((house) {
                                 return DropdownMenuItem<String>(
                                   value: house['id'],
-                                  child: Text(house['house_number']),
+                                  child: Text(house['house_number'] ?? ''),
                                 );
                               }).toList(),
                         onChanged: _selectedStreetId == null

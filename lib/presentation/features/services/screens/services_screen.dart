@@ -22,18 +22,50 @@ class _ServicesScreenState extends State<ServicesScreen>
     with SingleTickerProviderStateMixin {
   late TabController _tabController;
   late Future<List<Map<String, dynamic>>> _requestsFuture;
+  RealtimeChannel? _requestsChannel;
 
   @override
   void initState() {
     super.initState();
     _tabController = TabController(length: 2, vsync: this);
     _requestsFuture = _fetchRequests();
+    _setupRequestsSubscription();
   }
 
   @override
   void dispose() {
+    if (_requestsChannel != null) {
+      Supabase.instance.client.removeChannel(_requestsChannel!);
+    }
     _tabController.dispose();
     super.dispose();
+  }
+
+  void _setupRequestsSubscription() {
+    final user = Supabase.instance.client.auth.currentUser;
+    if (user == null) return;
+
+    debugPrint('Setting up maintenance requests subscription for user: ${user.id}');
+    _requestsChannel = Supabase.instance.client
+        .channel('maintenance_requests_realtime')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'maintenance_requests',
+          filter: PostgresChangeFilter(
+            type: PostgresChangeFilterType.eq,
+            column: 'reported_by',
+            value: user.id,
+          ),
+          callback: (payload) {
+            debugPrint('SERVICES REALTIME EVENT: ${payload.eventType}');
+            _refreshRequests();
+          },
+        )
+      ..subscribe((status, error) {
+        debugPrint('Services subscription status: $status');
+        if (error != null) debugPrint('Services subscription error: $error');
+      });
   }
 
   Future<List<Map<String, dynamic>>> _fetchRequests() async {
@@ -145,9 +177,9 @@ class _ServicesScreenState extends State<ServicesScreen>
               title: request['title'] ?? request['category'] ?? 'Request',
               category: request['category'] ?? 'General',
               status: request['status'] ?? 'pending',
-              date: DateFormat(
-                'MMM d, yyyy',
-              ).format(DateTime.parse(request['created_at'])),
+              date: request['created_at'] != null 
+                  ? DateFormat('MMM d, yyyy').format(DateTime.parse(request['created_at']))
+                  : 'N/A',
               badgeVariant: _getBadgeVariant(request['status']),
             );
           },

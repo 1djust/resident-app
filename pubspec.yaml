@@ -38,8 +38,13 @@ dependencies:
   flutter_svg: ^2.2.3
   animate_do: ^4.2.0
   phosphor_flutter: ^2.1.0
+  flutter_map: ^7.0.2
+  latlong2: ^0.9.1
+  geolocator: ^13.0.2
   supabase_flutter: ^2.12.0
   uuid: ^4.5.1
+  image_picker: 1.1.2
+  # removed duplicate internet_connection_checker_plus: ^2.5.1
 
 
   url_launcher: ^6.3.2
@@ -49,10 +54,13 @@ dependencies:
   path_provider: ^2.1.5
   csv: ^6.0.0
   intl: ^0.19.0
+  internet_connection_checker_plus: ^2.9.1+2
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+
+  flutter_launcher_icons: ^0.13.1
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is
@@ -72,10 +80,11 @@ flutter:
   # the material Icons class.
   uses-material-design: true
 
+  assets:
+    - assets/
+    - assets/images/
+
   # To add assets to your application, add an assets section, like this:
-  # assets:
-  #   - images/a_dot_burr.jpeg
-  #   - images/a_dot_ham.jpeg
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images
@@ -102,3 +111,14 @@ flutter:
   #
   # For details regarding fonts from package dependencies,
   # see https://flutter.dev/to/font-from-package
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/images/Light city.png"
+  min_sdk_android: 21
+  web:
+    generate: true
+    image_path: "assets/images/Light city.png"
+    background_color: "#ffffff"
+    theme_color: "#ffffff"

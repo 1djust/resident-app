@@ -1,14 +1,13 @@
 import 'package:flutter/material.dart';
-
 import '../../../../core/theme/app_colors.dart';
+import '../../../../core/services/supabase_service.dart';
 
 import '../features/home/screens/home_screen.dart';
 import '../features/visitors/screens/visitors_screen.dart';
-// import '../features/amenities/screens/amenities_screen.dart'; // Commented out temporarily
 import '../features/services/screens/services_screen.dart';
 import '../features/profile/screens/profile_screen.dart';
 import '../features/emergency/screens/panic_screen.dart';
-// import '../../features/emergency/screens/panic_screen.dart'; // To be implemented
+import '../features/admin/screens/admin_dashboard_screen.dart';
 
 class MainLayout extends StatefulWidget {
   const MainLayout({super.key});
@@ -20,6 +19,34 @@ class MainLayout extends StatefulWidget {
 class MainLayoutState extends State<MainLayout> {
   int _currentIndex = 0;
 
+  @override
+  void initState() {
+    super.initState();
+    _checkRoleAndRedirect();
+  }
+
+  Future<void> _checkRoleAndRedirect() async {
+    try {
+      final profile = await SupabaseService().getProfile();
+      if (profile != null) {
+        final role = profile['role'];
+        if (role == 'admin' ||
+            role == 'estate_manager' ||
+            role == 'property_manager') {
+          if (mounted) {
+            Navigator.of(context).pushReplacement(
+              MaterialPageRoute(
+                builder: (context) => const AdminDashboardScreen(),
+              ),
+            );
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('Error checking role in MainLayout: $e');
+    }
+  }
+
   void changeTab(int index) {
     setState(() => _currentIndex = index);
   }
@@ -27,7 +54,6 @@ class MainLayoutState extends State<MainLayout> {
   final List<Widget> _screens = [
     const HomeScreen(),
     const VisitorsScreen(),
-    // const AmenitiesScreen(), // Commented out temporarily
     const ServicesScreen(),
     const ProfileScreen(),
   ];
@@ -82,16 +108,6 @@ class MainLayoutState extends State<MainLayout> {
               ),
               label: 'Visitors',
             ),
-            /*
-            NavigationDestination(
-              icon: Icon(Icons.calendar_today_outlined),
-              selectedIcon: Icon(
-                Icons.calendar_month_rounded,
-                color: AppColors.primary600,
-              ),
-              label: 'Amenities',
-            ),
-            */
             NavigationDestination(
               icon: Icon(Icons.build_outlined),
               selectedIcon: Icon(

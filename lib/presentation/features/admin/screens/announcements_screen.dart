@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../widgets/loading/skeleton_loader.dart';
 import '../../../../widgets/feedback/empty_state.dart';
+import '../../../../core/services/supabase_service.dart';
 
 class AnnouncementsScreen extends StatefulWidget {
   const AnnouncementsScreen({super.key});
@@ -27,44 +28,14 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // TODO: Replace with actual Supabase query
-      await Future.delayed(const Duration(seconds: 1));
+      final supabase = SupabaseService().client;
+      final response = await supabase
+          .from('announcements')
+          .select()
+          .order('created_at', ascending: false);
 
       setState(() {
-        _announcements = [
-          {
-            'id': '1',
-            'title': 'Pool Maintenance Schedule',
-            'content':
-                'The swimming pool will be closed for maintenance from Feb 15-17.',
-            'target_audience': 'All Residents',
-            'status': 'sent',
-            'sent_date': '2024-02-10 14:30',
-            'read_count': 145,
-            'total_recipients': 200,
-          },
-          {
-            'id': '2',
-            'title': 'Main Street Water Outage',
-            'content':
-                'Water supply will be interrupted on Feb 12 from 9 AM to 2 PM for tank cleaning.',
-            'target_audience': 'Main Street',
-            'status': 'sent',
-            'sent_date': '2024-02-09 08:00',
-            'read_count': 48,
-            'total_recipients': 50,
-          },
-          {
-            'id': '3',
-            'title': 'Annual General Meeting',
-            'content':
-                'AGM scheduled for February 25th at 6 PM in the Event Hall. All residents are encouraged to attend.',
-            'target_audience': 'All Residents',
-            'status': 'scheduled',
-            'scheduled_date': '2024-02-20 09:00',
-            'total_recipients': 200,
-          },
-        ];
+        _announcements = List<Map<String, dynamic>>.from(response);
         _isLoading = false;
       });
     } catch (e) {
@@ -274,8 +245,8 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                 const SizedBox(width: AppSpacing.xxxs),
                 Text(
                   isSent
-                      ? 'Sent: ${announcement['sent_date']}'
-                      : 'Scheduled: ${announcement['scheduled_date']}',
+                      ? 'Sent: ${announcement['sent_date']?.toString().split('T')[0] ?? 'Unknown'}'
+                      : 'Scheduled: ${announcement['scheduled_date']?.toString().split('T')[0] ?? 'Not scheduled'}',
                   style: AppTypography.labelSmall.copyWith(
                     color: context.colorScheme.onSurfaceVariant,
                   ),
@@ -298,7 +269,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                     Icon(Icons.visibility, size: 14, color: AppColors.info),
                     const SizedBox(width: AppSpacing.xs),
                     Text(
-                      '${announcement['read_count']} / ${announcement['total_recipients']} read',
+                      '${announcement['read_count'] ?? 0} / ${announcement['total_recipients'] ?? 0} read',
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.info,
                         fontWeight: FontWeight.w600,
@@ -306,7 +277,7 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
                     ),
                     const Spacer(),
                     Text(
-                      '${((announcement['read_count'] / announcement['total_recipients']) * 100).toStringAsFixed(0)}%',
+                      '${((announcement['read_count'] ?? 0) / ((announcement['total_recipients'] as num?) == 0 ? 1 : (announcement['total_recipients'] ?? 1)) * 100).toStringAsFixed(0)}%',
                       style: AppTypography.labelSmall.copyWith(
                         color: AppColors.info,
                         fontWeight: FontWeight.bold,
@@ -332,8 +303,10 @@ class _AnnouncementsScreenState extends State<AnnouncementsScreen> {
 
     double totalRate = 0;
     for (final announcement in sentAnnouncements) {
-      final rate =
-          (announcement['read_count'] / announcement['total_recipients']) * 100;
+      final readCount = announcement['read_count'] as num? ?? 0;
+      final totalRecipients = announcement['total_recipients'] as num? ?? 1;
+      final safeTotal = totalRecipients == 0 ? 1 : totalRecipients;
+      final rate = (readCount / safeTotal) * 100;
       totalRate += rate;
     }
 
@@ -352,9 +325,33 @@ class AnnouncementComposerModal extends StatefulWidget {
 class _AnnouncementComposerModalState extends State<AnnouncementComposerModal> {
   final _titleController = TextEditingController();
   final _contentController = TextEditingController();
-  String _selectedAudience = 'all';
+  String _selectedAudience = 'All Residents';
   String _sendOption = 'now';
   DateTime? _scheduledDate;
+  List<Map<String, dynamic>> _streets = [];
+  bool _isLoadingStreets = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadStreets();
+  }
+
+  Future<void> _loadStreets() async {
+    try {
+      final streets = await SupabaseService().getStreets();
+      if (mounted) {
+        setState(() {
+          _streets = streets;
+          _isLoadingStreets = false;
+        });
+      }
+    } catch (e) {
+      if (mounted) {
+        setState(() => _isLoadingStreets = false);
+      }
+    }
+  }
 
   @override
   void dispose() {
@@ -434,35 +431,45 @@ class _AnnouncementComposerModalState extends State<AnnouncementComposerModal> {
                     ),
                   ),
                   const SizedBox(height: AppSpacing.xs),
-                  Wrap(
-                    spacing: AppSpacing.xs,
-                    children: [
-                      ChoiceChip(
-                        label: const Text('All Residents'),
-                        selected: _selectedAudience == 'all',
-                        onSelected: (_) =>
-                            setState(() => _selectedAudience = 'all'),
-                      ),
-                      ChoiceChip(
-                        label: const Text('Main Street'),
-                        selected: _selectedAudience == 'main_street',
-                        onSelected: (_) =>
-                            setState(() => _selectedAudience = 'main_street'),
-                      ),
-                      ChoiceChip(
-                        label: const Text('Oak Avenue'),
-                        selected: _selectedAudience == 'oak_avenue',
-                        onSelected: (_) =>
-                            setState(() => _selectedAudience = 'oak_avenue'),
-                      ),
-                      ChoiceChip(
-                        label: const Text('Specific Units'),
-                        selected: _selectedAudience == 'specific',
-                        onSelected: (_) =>
-                            setState(() => _selectedAudience = 'specific'),
-                      ),
-                    ],
-                  ),
+                  _isLoadingStreets
+                      ? const Padding(
+                          padding: EdgeInsets.symmetric(vertical: AppSpacing.xs),
+                          child: SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          ),
+                        )
+                      : DropdownButtonFormField<String>(
+                          initialValue: _selectedAudience,
+                          decoration: const InputDecoration(
+                            border: OutlineInputBorder(),
+                            contentPadding: EdgeInsets.symmetric(
+                              horizontal: AppSpacing.sm,
+                              vertical: AppSpacing.xs,
+                            ),
+                          ),
+                          items: [
+                            const DropdownMenuItem(
+                              value: 'All Residents',
+                              child: Text('All Residents'),
+                            ),
+                            ..._streets.map((street) {
+                              final name = street['name'] as String;
+                              final type = street['type'] as String? ?? '';
+                              final fullName = type.isNotEmpty ? '$name $type' : name;
+                              return DropdownMenuItem(
+                                value: fullName,
+                                child: Text(fullName),
+                              );
+                            }),
+                          ],
+                          onChanged: (value) {
+                            if (value != null) {
+                              setState(() => _selectedAudience = value);
+                            }
+                          },
+                        ),
 
                   const SizedBox(height: AppSpacing.md),
 
@@ -540,19 +547,72 @@ class _AnnouncementComposerModalState extends State<AnnouncementComposerModal> {
               Expanded(
                 flex: 2,
                 child: ElevatedButton(
-                  onPressed: () {
-                    // TODO: Send/Schedule announcement
-                    Navigator.pop(context, true);
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(
-                        content: Text(
-                          _sendOption == 'now'
-                              ? 'Announcement sent!'
-                              : 'Announcement scheduled!',
+                  onPressed: () async {
+                    if (_titleController.text.trim().isEmpty || _contentController.text.trim().isEmpty) {
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        const SnackBar(
+                          content: Text('Please enter title and content'),
+                          backgroundColor: AppColors.error,
                         ),
-                        backgroundColor: AppColors.success,
-                      ),
-                    );
+                      );
+                      return;
+                    }
+
+                    try {
+                      final supabase = SupabaseService().client;
+                      final Map<String, dynamic> insertData = {
+                        'title': _titleController.text,
+                        'content': _contentController.text,
+                        'target_audience': _selectedAudience,
+                        'status': _sendOption == 'now' ? 'sent' : 'scheduled',
+                      };
+
+                      if (_sendOption == 'schedule') {
+                        insertData['scheduled_date'] = _scheduledDate?.toUtc().toIso8601String();
+                      } else {
+                        // Calculate total recipients to enable read percentage tracking
+                        final totalRecipients = await SupabaseService().countRecipients(_selectedAudience);
+                        insertData['total_recipients'] = totalRecipients;
+                        // Let the database handle sent_date for "now"
+                      }
+
+                      await supabase.from('announcements').insert(insertData);
+
+                      // Notify targeted residents about the announcement
+                      if (_sendOption == 'now') {
+                        await SupabaseService().notifyResidentsByAudience(
+                          title: '📢 ${_titleController.text}',
+                          message: _contentController.text.length > 100
+                              ? '${_contentController.text.substring(0, 100)}...'
+                              : _contentController.text,
+                          targetAudience: _selectedAudience,
+                          type: 'info',
+                        );
+                      }
+
+                      if (mounted) {
+                        Navigator.pop(context, true);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(
+                              _sendOption == 'now'
+                                  ? 'Announcement sent!'
+                                  : 'Announcement scheduled!',
+                            ),
+                            backgroundColor: AppColors.success,
+                          ),
+                        );
+                      }
+                    } catch (e) {
+                      if (mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Failed to save announcement: $e'),
+                            backgroundColor: AppColors.error,
+                          ),
+                        );
+                      }
+                    }
                   },
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.adminPrimary,

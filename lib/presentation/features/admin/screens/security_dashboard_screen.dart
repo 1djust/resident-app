@@ -7,6 +7,9 @@ import '../../../../widgets/loading/skeleton_loader.dart';
 import '../../../../core/services/supabase_service.dart';
 import 'incidents_screen.dart';
 import 'guard_roster_screen.dart';
+// import 'checkpoints_management_screen.dart';
+import 'attendance_logs_screen.dart';
+import 'live_map_screen.dart';
 
 class SecurityDashboardScreen extends StatefulWidget {
   const SecurityDashboardScreen({super.key});
@@ -19,7 +22,7 @@ class SecurityDashboardScreen extends StatefulWidget {
 class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
   bool _isLoading = true;
   Map<String, dynamic> _stats = {};
-  List<Map<String, dynamic>> _checkpoints = [];
+  // List<Map<String, dynamic>> _checkpoints = [];
 
   @override
   void initState() {
@@ -39,7 +42,7 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
       if (mounted) {
         setState(() {
           _stats = results[0] as Map<String, dynamic>;
-          _checkpoints = results[1] as List<Map<String, dynamic>>;
+          // _checkpoints = results[1] as List<Map<String, dynamic>>;
           _isLoading = false;
         });
       }
@@ -69,9 +72,11 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
             icon: const Icon(Icons.map),
             tooltip: 'Live Map',
             onPressed: () {
-              // TODO: Navigate to live map screen
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('Live map coming soon')),
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => const LiveMapScreen(),
+                ),
               );
             },
           ),
@@ -97,6 +102,7 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
                             AppColors.adminPrimary,
                           ),
                         ),
+                        /*
                         const SizedBox(width: AppSpacing.sm),
                         Expanded(
                           child: _buildStatCard(
@@ -106,6 +112,7 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
                             AppColors.success,
                           ),
                         ),
+                        */
                       ],
                     ),
 
@@ -177,11 +184,24 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
                             foregroundColor: AppColors.error,
                           ),
                         ),
+                        OutlinedButton.icon(
+                          onPressed: () {
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const AttendanceLogsScreen(),
+                              ),
+                            );
+                          },
+                          icon: const Icon(Icons.history),
+                          label: const Text('Attendance Logs'),
+                        ),
                       ],
                     ),
 
                     const SizedBox(height: AppSpacing.lg),
 
+                    /*
                     // Checkpoints Status
                     Row(
                       children: [
@@ -192,9 +212,14 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
                         const Spacer(),
                         TextButton(
                           onPressed: () {
-                            // TODO: View all checkpoints
+                            Navigator.push(
+                              context,
+                              MaterialPageRoute(
+                                builder: (context) => const CheckpointsManagementScreen(),
+                              ),
+                            ).then((_) => _loadSecurityData());
                           },
-                          child: const Text('View All'),
+                          child: const Text('Manage'),
                         ),
                       ],
                     ),
@@ -203,6 +228,7 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
                     ..._checkpoints.map(
                       (checkpoint) => _buildCheckpointCard(checkpoint),
                     ),
+                    */
                   ],
                 ),
               ),
@@ -243,87 +269,15 @@ class _SecurityDashboardScreenState extends State<SecurityDashboardScreen> {
     );
   }
 
+  /*
   Widget _buildCheckpointCard(Map<String, dynamic> checkpoint) {
-    final status = checkpoint['status'] as String;
-    final isSecure = status == 'secure';
-
-    return Card(
-      margin: const EdgeInsets.only(bottom: AppSpacing.sm),
-      child: ListTile(
-        leading: CircleAvatar(
-          backgroundColor: isSecure
-              ? AppColors.success.withValues(alpha: 0.2)
-              : AppColors.warning.withValues(alpha: 0.2),
-          child: Icon(
-            isSecure ? Icons.check_circle : Icons.warning,
-            color: isSecure ? AppColors.success : AppColors.warning,
-          ),
-        ),
-        title: Text(checkpoint['name'], style: AppTypography.titleSmall),
-        subtitle: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              checkpoint['location'],
-              style: AppTypography.labelSmall.copyWith(
-                color: context.colorScheme.onSurfaceVariant,
-              ),
-            ),
-            const SizedBox(height: AppSpacing.xxxs),
-            Row(
-              children: [
-                Icon(Icons.schedule, size: 12, color: context.colorScheme.outline),
-                const SizedBox(width: AppSpacing.xxxs),
-                Text(
-                  'Last check: ${_formatTime(checkpoint['last_check'])}',
-                  style: AppTypography.labelSmall.copyWith(
-                    color: context.colorScheme.outline,
-                    fontSize: 11,
-                  ),
-                ),
-              ],
-            ),
-          ],
-        ),
-        trailing: Container(
-          padding: const EdgeInsets.symmetric(
-            horizontal: AppSpacing.xs,
-            vertical: AppSpacing.xxxs,
-          ),
-          decoration: BoxDecoration(
-            color: isSecure
-                ? AppColors.success.withValues(alpha: 0.1)
-                : AppColors.warning.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(AppRadius.sm),
-          ),
-          child: Text(
-            isSecure ? 'SECURE' : 'PATROL NEEDED',
-            style: AppTypography.labelSmall.copyWith(
-              color: isSecure ? AppColors.success : AppColors.warning,
-              fontWeight: FontWeight.w600,
-              fontSize: 10,
-            ),
-          ),
-        ),
-      ),
-    );
+    ...
   }
+  */
 
-  String _formatTime(String dateStr) {
-    try {
-      final date = DateTime.parse(dateStr);
-      final now = DateTime.now();
-      final diff = now.difference(date);
-
-      if (diff.inMinutes < 60) {
-        return '${diff.inMinutes}m ago';
-      } else if (diff.inHours < 24) {
-        return '${diff.inHours}h ago';
-      } else {
-        return '${diff.inDays}d ago';
-      }
-    } catch (e) {
-      return dateStr;
-    }
+  /*
+  String _formatTime(String? dateStr) {
+    ...
   }
+  */
 }

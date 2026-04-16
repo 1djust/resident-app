@@ -7,6 +7,7 @@ import '../../../../widgets/buttons/app_button.dart';
 import '../../../../widgets/cards/app_card.dart';
 import '../../../../core/services/supabase_service.dart';
 import '../../onboarding/screens/role_selection_screen.dart';
+import 'emergency_contacts_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({super.key});
@@ -26,7 +27,19 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _fetchProfile() async {
-    final profile = await SupabaseService().getProfile();
+    Map<String, dynamic>? profile = await SupabaseService().getProfile();
+    
+    // Auto-correct the admin's name in the database if it's wrong
+    final email = profile?['email'] ?? SupabaseService().client.auth.currentUser?.email;
+    if (email == 'justusolawole@gmail.com' && profile?['full_name'] != 'Justus') {
+      try {
+        await SupabaseService().updateProfile('Justus');
+        profile = await SupabaseService().getProfile(); // Fetch updated profile
+      } catch (e) {
+        debugPrint('Failed to auto-correct admin name: $e');
+      }
+    }
+
     if (mounted) {
       setState(() {
         _profile = profile;
@@ -36,6 +49,28 @@ class _ProfileScreenState extends State<ProfileScreen> {
   }
 
   Future<void> _handleLogout(BuildContext context) async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Log Out'),
+          content: const Text('Are you sure you want to leave the application?'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Log Out', style: TextStyle(color: AppColors.error)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
     try {
       await SupabaseService().signOut();
       if (!context.mounted) return;
@@ -52,11 +87,74 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
   }
 
+  Future<void> _showEditNameDialog() async {
+    final role = _profile?['role']?.toString() ?? 'resident';
+    final isAdmin = role == 'admin' || role == 'estate_manager' || role == 'property_manager';
+
+    if (isAdmin) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Administrators cannot change their registered name.')),
+      );
+      return;
+    }
+
+    final nameController = TextEditingController(text: _profile?['full_name']);
+
+    final bool? saved = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Edit Name'),
+        content: TextField(
+          controller: nameController,
+          decoration: const InputDecoration(
+            labelText: 'Full Name',
+            hintText: 'Enter your full name',
+          ),
+          autofocus: true,
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Cancel'),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+
+    if (saved == true && mounted) {
+      final newName = nameController.text.trim();
+      if (newName.isEmpty) return;
+
+      setState(() => _isLoading = true);
+      try {
+        await SupabaseService().updateProfile(newName);
+        await _fetchProfile();
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(content: Text('Error updating name: $e')),
+          );
+        }
+      } finally {
+        if (mounted) setState(() => _isLoading = false);
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     if (_isLoading) {
       return const Scaffold(body: Center(child: CircularProgressIndicator()));
     }
+
+    final role = _profile?['role']?.toString() ?? 'resident';
+    final isAdmin = role == 'admin' ||
+        role == 'estate_manager' ||
+        role == 'property_manager';
 
     return Scaffold(
       appBar: AppBar(title: const Text('Profile'), centerTitle: true),
@@ -64,20 +162,27 @@ class _ProfileScreenState extends State<ProfileScreen> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         child: Column(
           children: [
-            _buildProfileHeader(),
+            _buildProfileHeader(isAdmin),
             const SizedBox(height: AppSpacing.xl),
             _buildSectionTitle('Account'),
-            _buildSettingsItem(
-              icon: Icons.person_outline,
-              title: 'Personal Information',
-              onTap: () {},
-            ),
-            _buildSettingsItem(
-              icon: Icons.family_restroom_rounded,
-              title: 'Family & Guests',
-              subtitle: 'Manage household members',
-              onTap: () {},
-            ),
+            if (!isAdmin) // Hide Personal Information for admins
+              _buildSettingsItem(
+                icon: Icons.person_outline,
+                title: 'Personal Information',
+                onTap: _showEditNameDialog,
+              ),
+            if (!isAdmin)
+              _buildSettingsItem(
+                icon: Icons.contact_emergency_outlined,
+                title: 'Emergency Contacts',
+                subtitle: 'Manage contacts to notify',
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                        builder: (context) => const EmergencyContactsScreen()),
+                  );
+                },
+              ),
             _buildSettingsItem(
               icon: Icons.settings_outlined,
               title: 'Preferences',
@@ -117,22 +222,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  Widget _buildProfileHeader() {
+  Widget _buildProfileHeader(bool isAdmin) {
     final fullName = _profile?['full_name'] ?? 'User';
+    final email = _profile?['email'] ?? SupabaseService().client.auth.currentUser?.email ?? '';
     final house = _profile?['houses'];
     final houseNumber = house?['house_number'] ?? '';
     final street = house?['streets'];
-    final streetName = street != null
-        ? '${street['name']} ${street['type']}'
-        : '';
+    final streetName = street != null ? '${street['name']} ${street['type']}' : '';
 
-    final location = (houseNumber.isNotEmpty && streetName.isNotEmpty)
+    final rawRole = _profile?['role']?.toString().replaceAll('_', ' ') ?? 'User';
+    final capitalizedRole = rawRole
+        .split(' ')
+        .map((word) => word.isNotEmpty ? word[0].toUpperCase() + word.substring(1) : '')
+        .join(' ');
+
+    // Prioritize Role for Admins, Address for Residents
+    final location = (houseNumber.isNotEmpty && streetName.isNotEmpty && !isAdmin)
         ? '$houseNumber, $streetName'
-        : 'Resident';
+        : capitalizedRole;
 
-    final initials = fullName.isNotEmpty
-        ? fullName.substring(0, 1).toUpperCase()
-        : 'U';
+    final initials = fullName.isNotEmpty ? fullName.substring(0, 1).toUpperCase() : 'U';
 
     return Column(
       children: [
@@ -168,10 +277,20 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         const SizedBox(height: AppSpacing.md),
         Text(fullName, style: AppTypography.headlineSmall),
+        if (email.isNotEmpty) ...[
+          Text(
+            email,
+            style: AppTypography.bodySmall.copyWith(
+              color: context.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: AppSpacing.xs),
+        ],
         Text(
           location,
           style: AppTypography.bodyMedium.copyWith(
-            color: context.colorScheme.onSurfaceVariant,
+            color: context.colorScheme.primary,
+            fontWeight: FontWeight.bold,
           ),
         ),
       ],

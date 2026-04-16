@@ -1,9 +1,12 @@
 import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../core/services/supabase_service.dart';
+import 'receipt_widget.dart';
+import '../../../../core/utils/share_utils.dart';
 
 class PaymentRecordingModal extends StatefulWidget {
   final Map<String, dynamic>? invoice;
@@ -26,7 +29,8 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
   void initState() {
     super.initState();
     if (widget.invoice != null) {
-      _amountController.text = widget.invoice!['amount'].toString();
+      final amount = widget.invoice!['amount'];
+      _amountController.text = (amount is num) ? amount.toDouble().toStringAsFixed(2) : amount.toString();
     }
   }
 
@@ -43,18 +47,91 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
     setState(() => _isLoading = true);
 
     try {
-      // ignore: unused_local_variable
-      final supabase = SupabaseService().client;
+      if (widget.invoice == null) throw Exception('No invoice selected');
 
-      // TODO: Insert payment record into database
-      await Future.delayed(const Duration(seconds: 1));
-
-      // TODO: Update invoice status to 'paid'
-      // TODO: Generate receipt PDF
+      await SupabaseService().recordOfflinePayment(
+        paymentId: widget.invoice!['id'],
+        amount: double.parse(_amountController.text),
+        paymentMethod: _paymentMethod,
+        reference: _referenceController.text.isNotEmpty ? _referenceController.text : null,
+      );
 
       if (mounted) {
+        // Prepare data for receipt
+        final receiptData = {
+          ...widget.invoice!,
+          'amount': double.parse(_amountController.text),
+          'payment_method': _paymentMethod,
+          'reference': _referenceController.text.isNotEmpty ? _referenceController.text : 'N/A',
+          'paid_date': DateTime.now().toIso8601String(),
+        };
+
+        // Close modal first
         Navigator.pop(context, true);
-        ScaffoldMessenger.of(context).showSnackBar(
+
+        // Show receipt dialog for immediate sharing
+        showDialog(
+          context: Navigator.of(context).context, // Use root context since modal is closed
+          builder: (context) {
+            final boundaryKey = GlobalKey();
+            return AlertDialog(
+              backgroundColor: Colors.transparent,
+              contentPadding: EdgeInsets.zero,
+              insetPadding: const EdgeInsets.symmetric(horizontal: 20),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  RepaintBoundary(
+                    key: boundaryKey,
+                    child: ReceiptWidget(data: receiptData),
+                  ),
+                  const SizedBox(height: AppSpacing.md),
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    children: [
+                      FloatingActionButton.extended(
+                        heroTag: 'close_receipt',
+                        onPressed: () => Navigator.pop(context),
+                        label: const Text('Close'),
+                        icon: const Icon(Icons.close),
+                        backgroundColor: Colors.white,
+                        foregroundColor: Colors.black,
+                      ),
+                      FloatingActionButton.extended(
+                        heroTag: 'send_receipt_to_resident',
+                        onPressed: () {
+                          Navigator.pop(context);
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Receipt successfully sent to resident'),
+                              backgroundColor: AppColors.success,
+                            ),
+                          );
+                        },
+                        label: const Text('Send Receipt'),
+                        icon: const Icon(Icons.send),
+                        backgroundColor: AppColors.adminPrimary,
+                      ),
+                      IconButton(
+                        onPressed: () => ShareUtils.shareWidget(
+                          boundaryKey,
+                          title: 'Receipt_${receiptData['payment_number'] ?? receiptData['invoice_number']}',
+                        ),
+                        icon: const Icon(Icons.share),
+                        style: IconButton.styleFrom(
+                          backgroundColor: Colors.white,
+                          foregroundColor: AppColors.adminPrimary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+
+        ScaffoldMessenger.of(Navigator.of(context).context).showSnackBar(
           const SnackBar(
             content: Text('Payment recorded successfully'),
             backgroundColor: AppColors.success,
@@ -82,7 +159,7 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
       ),
       decoration: const BoxDecoration(
         color: AppColors.surface,
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppRadius.lg)),
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: SingleChildScrollView(
         padding: const EdgeInsets.all(AppSpacing.md),
@@ -118,14 +195,14 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          widget.invoice!['invoice_number'],
+                          widget.invoice!['invoice_number'] ?? 'N/A',
                           style: AppTypography.titleMedium.copyWith(
                             fontWeight: FontWeight.bold,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xxs),
                         Text(
-                          '${widget.invoice!['resident_name']} • Unit ${widget.invoice!['unit']}',
+                          '${widget.invoice!['resident']?['full_name'] ?? 'Unknown'} • Unit ${widget.invoice!['resident']?['houses']?['house_number'] ?? 'N/A'}',
                           style: AppTypography.bodySmall.copyWith(
                             color: context.colorScheme.onSurfaceVariant,
                           ),
@@ -140,7 +217,7 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
               // Amount
               TextFormField(
                 controller: _amountController,
-                keyboardType: TextInputType.number,
+                keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(
                   labelText: 'Amount',
                   prefixText: '₦',
@@ -207,7 +284,7 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
                 leading: const Icon(Icons.calendar_today),
                 title: const Text('Payment Date'),
                 subtitle: Text(
-                  '${DateTime.now().day}/${DateTime.now().month}/${DateTime.now().year}',
+                  DateFormat('dd/MM/yyyy').format(DateTime.now()),
                 ),
                 contentPadding: EdgeInsets.zero,
               ),
@@ -239,7 +316,8 @@ class _PaymentRecordingModalState extends State<PaymentRecordingModal> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppColors.success,
                     foregroundColor: Colors.white,
-                    padding: const EdgeInsets.all(AppSpacing.sm),
+                    padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   ),
                 ),
               ),

@@ -1,5 +1,6 @@
 import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -8,7 +9,10 @@ import '../widgets/kpi_card.dart';
 import '../../../../widgets/loading/skeleton_loader.dart';
 import '../../../../core/utils/share_utils.dart';
 import '../../../../core/utils/responsive_helper.dart';
-import 'invoices_screen.dart';
+import 'payment_verification_screen.dart';
+// import 'create_invoice_screen.dart';
+// import 'invoice_detail_screen.dart';
+import 'all_receipts_screen.dart';
 
 class BillingDashboardScreen extends StatefulWidget {
   const BillingDashboardScreen({super.key});
@@ -22,6 +26,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
   String _selectedYear = DateTime.now().year.toString();
   bool _isLoading = true;
   Map<String, dynamic> _stats = {};
+  // List<Map<String, dynamic>> _recentInvoices = [];
   final GlobalKey _reportBoundaryKey = GlobalKey();
 
   @override
@@ -34,20 +39,18 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
     setState(() => _isLoading = true);
 
     try {
-      // ignore: unused_local_variable
-      final supabase = SupabaseService().client;
+      final monthInt = int.parse(_selectedMonth);
+      final yearInt = int.parse(_selectedYear);
 
-      // TODO: Replace with actual billing queries
-      // This is placeholder data
-      await Future.delayed(const Duration(seconds: 1));
+      // Fetch stats
+      final stats = await SupabaseService().getDashboardBillingStats(monthInt, yearInt);
+      
+      // Fetch recent invoices (commented out)
+      // final invoices = await SupabaseService().getAllInvoices(limit: 5);
 
       setState(() {
-        _stats = {
-          'total_billed': 5000000,
-          'collected': 4200000,
-          'outstanding': 800000,
-          'overdue': 150000,
-        };
+        _stats = stats;
+        // _recentInvoices = invoices;
         _isLoading = false;
       });
     } catch (e) {
@@ -63,6 +66,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
     }
   }
 
+  /*
   Future<void> _generateMonthlyBills() async {
     // Show loading dialog
     showDialog(
@@ -77,13 +81,12 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
 
       if (mounted) {
         Navigator.pop(context); // Close loading
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Monthly bills generated successfully'),
-            backgroundColor: AppColors.success,
-          ),
+        // Navigate to Create Invoice screen
+        final result = await Navigator.push(
+          context,
+          MaterialPageRoute(builder: (context) => const CreateInvoiceScreen()),
         );
-        _loadBillingStats();
+        if (result == true) _loadBillingStats();
       }
     } catch (e) {
       if (mounted) {
@@ -97,6 +100,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
       }
     }
   }
+  */
 
   @override
   Widget build(BuildContext context) {
@@ -188,48 +192,46 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
 
                       const SizedBox(height: AppSpacing.md),
 
-                      // Stats Cards
-                      GridView.count(
-                        crossAxisCount: isTablet ? 2 : 1,
+                      GridView(
+                        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+                          crossAxisCount: isTablet ? 2 : 1,
+                          crossAxisSpacing: AppSpacing.sm,
+                          mainAxisSpacing: AppSpacing.sm,
+                          mainAxisExtent: 160,
+                        ),
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
-                        crossAxisSpacing: AppSpacing.sm,
-                        mainAxisSpacing: AppSpacing.sm,
-                        childAspectRatio: isTablet ? 2.5 : 2.0,
                         children: [
                           KPICard(
                             title: 'Total Billed',
-                            value:
-                                '₦${(_stats['total_billed'] / 1000000).toStringAsFixed(2)}M',
+                            value: '₦${(_stats['total_billed'] / 1000000).toStringAsFixed(2)}M',
                             icon: Icons.receipt_long,
                             iconColor: AppColors.adminPrimary,
                           ),
                           KPICard(
                             title: 'Collected',
-                            value:
-                                '₦${(_stats['collected'] / 1000000).toStringAsFixed(2)}M',
-                            subtitle:
-                                '${((_stats['collected'] / _stats['total_billed']) * 100).toInt()}% collection rate',
+                            value: '₦${(_stats['collected'] / 1000000).toStringAsFixed(2)}M',
+                            subtitle: _stats['total_billed'] > 0 
+                                ? '${((_stats['collected'] / _stats['total_billed']) * 100).toInt()}% collection rate'
+                                : '0% collection rate',
                             icon: Icons.check_circle,
                             iconColor: AppColors.success,
                             trendText: '+12% from last month',
                             trendPositive: true,
                           ),
-                          KPICard(
-                            title: 'Outstanding',
-                            value:
-                                '₦${(_stats['outstanding'] / 1000).toStringAsFixed(0)}K',
-                            icon: Icons.pending,
-                            iconColor: AppColors.warning,
-                          ),
-                          KPICard(
-                            title: 'Overdue',
-                            value:
-                                '₦${(_stats['overdue'] / 1000).toStringAsFixed(0)}K',
-                            subtitle: 'Requires follow-up',
-                            icon: Icons.warning,
-                            iconColor: AppColors.error,
-                          ),
+                          // KPICard(
+                          //   title: 'Outstanding',
+                          //   value: '₦${(_stats['outstanding'] / 1000).toStringAsFixed(0)}K',
+                          //   icon: Icons.pending,
+                          //   iconColor: AppColors.warning,
+                          // ),
+                          // KPICard(
+                          //   title: 'Overdue',
+                          //   value: '₦${(_stats['overdue'] / 1000).toStringAsFixed(0)}K',
+                          //   subtitle: 'Requires follow-up',
+                          //   icon: Icons.warning,
+                          //   iconColor: AppColors.error,
+                          // ),
                         ],
                       ),
 
@@ -243,6 +245,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
                         spacing: AppSpacing.sm,
                         runSpacing: AppSpacing.sm,
                         children: [
+                          /*
                           ElevatedButton.icon(
                             onPressed: _generateMonthlyBills,
                             icon: const Icon(Icons.auto_awesome),
@@ -252,6 +255,8 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
                               foregroundColor: Colors.white,
                             ),
                           ),
+                          */
+/*
                           OutlinedButton.icon(
                             onPressed: () {
                               Navigator.push(
@@ -264,6 +269,36 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
                             icon: const Icon(Icons.list),
                             label: const Text('View All Invoices'),
                           ),
+*/
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const PaymentVerificationScreen(),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.verified_user_outlined),
+                            label: const Text('Verify Payments'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.push(
+                                context,
+                                MaterialPageRoute(
+                                  builder: (context) => const AllReceiptsScreen(),
+                                ),
+                              );
+                            },
+                            icon: const Icon(Icons.receipt_long),
+                            label: const Text('View All Receipts'),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: _showValidateInvoiceDialog,
+                            icon: const Icon(Icons.qr_code_scanner),
+                            label: const Text('Validate Payment'),
+                          ),
                           OutlinedButton.icon(
                             onPressed: () {
                               // TODO: Navigate to payment recording
@@ -274,13 +309,13 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
                         ],
                       ),
 
-                      const SizedBox(height: AppSpacing.lg),
+                      // const SizedBox(height: AppSpacing.lg),
 
-                      // Recent Invoices
-                      Text('Recent Invoices', style: AppTypography.titleMedium),
-                      const SizedBox(height: AppSpacing.sm),
+                      // Recent Invoices (commented out)
+                      // Text('Recent Invoices', style: AppTypography.titleMedium),
+                      // const SizedBox(height: AppSpacing.sm),
 
-                      _buildRecentInvoicesList(),
+                      // _buildRecentInvoicesList(),
                     ],
                   ),
                 ),
@@ -289,43 +324,35 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
     );
   }
 
+  /*
   Widget _buildRecentInvoicesList() {
-    // Placeholder data
-    final recentInvoices = [
-      {
-        'invoice_number': 'INV-2024-001',
-        'resident': 'John Doe',
-        'unit': 'A-101',
-        'amount': 50000,
-        'status': 'paid',
-        'due_date': '2024-02-15',
-      },
-      {
-        'invoice_number': 'INV-2024-002',
-        'resident': 'Jane Smith',
-        'unit': 'B-203',
-        'amount': 55000,
-        'status': 'pending',
-        'due_date': '2024-02-20',
-      },
-      {
-        'invoice_number': 'INV-2024-003',
-        'resident': 'Mike Johnson',
-        'unit': 'A-305',
-        'amount': 50000,
-        'status': 'overdue',
-        'due_date': '2024-02-10',
-      },
-    ];
+    if (_recentInvoices.isEmpty) {
+      return const Card(
+        child: Padding(
+          padding: EdgeInsets.all(AppSpacing.md),
+          child: Text('No recent invoices found.'),
+        ),
+      );
+    }
 
     return Card(
       child: ListView.separated(
         shrinkWrap: true,
         physics: const NeverScrollableScrollPhysics(),
-        itemCount: recentInvoices.length,
+        itemCount: _recentInvoices.length,
         separatorBuilder: (context, index) => const Divider(height: 1),
         itemBuilder: (context, index) {
-          final invoice = recentInvoices[index];
+          final invoice = _recentInvoices[index];
+          final resident = invoice['resident'];
+          final residentName = resident != null ? resident['full_name'] : 'Unknown';
+          String unit = 'N/A';
+          if (resident != null && resident['houses'] != null) {
+            final houses = resident['houses'];
+            if (houses is Map && houses['house_number'] != null) {
+              unit = houses['house_number'].toString();
+            }
+          }
+
           return ListTile(
             leading: CircleAvatar(
               backgroundColor: _getStatusColor(
@@ -338,11 +365,11 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
               ),
             ),
             title: Text(
-              '${invoice['invoice_number']} - ${invoice['resident']}',
+              '${invoice['invoice_number']} - $residentName',
               style: AppTypography.bodyMedium,
             ),
             subtitle: Text(
-              'Unit ${invoice['unit']} • Due: ${invoice['due_date']}',
+              'Unit $unit • Due: ${invoice['due_date']}',
               style: AppTypography.labelSmall.copyWith(
                 color: context.colorScheme.onSurfaceVariant,
               ),
@@ -352,7 +379,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
                 Text(
-                  '₦${(invoice['amount'] as int).toStringAsFixed(0)}',
+                  '₦${(invoice['amount'] as num).toInt().toStringAsFixed(0)}',
                   style: AppTypography.titleSmall,
                 ),
                 Container(
@@ -377,13 +404,22 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
               ],
             ),
             onTap: () {
-              // TODO: Navigate to invoice detail
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => InvoiceDetailScreen(
+                    paymentId: invoice['id'],
+                    initialData: invoice,
+                  ),
+                ),
+              );
             },
           );
         },
       ),
     );
   }
+  */
 
   String _getMonthName(int month) {
     const months = [
@@ -403,6 +439,7 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
     return months[month - 1];
   }
 
+  /*
   Color _getStatusColor(String status) {
     switch (status) {
       case 'paid':
@@ -426,6 +463,168 @@ class _BillingDashboardScreenState extends State<BillingDashboardScreen> {
         return Icons.warning;
       default:
         return Icons.receipt;
+    }
+  }
+  */
+
+  void _showValidateInvoiceDialog() {
+    final controller = TextEditingController();
+    Map<String, dynamic>? result;
+    bool isValidating = false;
+    String? error;
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: Row(
+            children: [
+              const Icon(Icons.verified_user, color: AppColors.adminPrimary),
+              const SizedBox(width: AppSpacing.sm),
+              const Text('Validate Payment'),
+            ],
+          ),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('Enter Payment ID or Receipt Number to verify its authenticity.'),
+                const SizedBox(height: AppSpacing.md),
+                TextField(
+                  controller: controller,
+                  decoration: InputDecoration(
+                    labelText: 'Payment ID / Receipt No',
+                    hintText: 'e.g. 6D2F1B or REC-12345',
+                    errorText: error,
+                    prefixIcon: const Icon(Icons.search),
+                  ),
+                  onChanged: (_) {
+                    if (error != null) setDialogState(() => error = null);
+                  },
+                ),
+                if (result != null) ...[
+                  const SizedBox(height: AppSpacing.lg),
+                  Container(
+                    padding: const EdgeInsets.all(AppSpacing.md),
+                    decoration: BoxDecoration(
+                      color: AppColors.success.withValues(alpha: 0.1),
+                      borderRadius: BorderRadius.circular(AppRadius.md),
+                      border: Border.all(color: AppColors.success.withValues(alpha: 0.3)),
+                    ),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            const Icon(Icons.check_circle, color: AppColors.success, size: 20),
+                            const SizedBox(width: AppSpacing.xs),
+                            Text(
+                              'Valid Payment ID',
+                              style: AppTypography.titleSmall.copyWith(color: AppColors.success),
+                            ),
+                          ],
+                        ),
+                        const SizedBox(height: AppSpacing.sm),
+                        _buildInfoRow('Resident', result!['resident']?['full_name'] ?? 'Unknown'),
+                        _buildInfoRow('Address', _getFormattedAddress(result!['resident'])),
+                        _buildInfoRow('Amount', '₦${NumberFormat('#,###').format(result!['amount'])}'),
+                        _buildInfoRow('Paid on', _formatPaymentDate(result!)),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Close'),
+            ),
+            if (result == null)
+              ElevatedButton(
+                onPressed: isValidating
+                    ? null
+                    : () async {
+                        final query = controller.text.trim();
+                        if (query.isEmpty) {
+                          setDialogState(() => error = 'Please enter an ID');
+                          return;
+                        }
+                        
+                        setDialogState(() => isValidating = true);
+                        final invoice = await SupabaseService().validateInvoice(query);
+                        setDialogState(() {
+                          isValidating = false;
+                          if (invoice != null) {
+                            result = invoice;
+                            debugPrint('Validation result keys: ${invoice.keys.toList()}');
+                            debugPrint('Validation result: $invoice');
+                          } else {
+                            error = 'Invalid Payment ID';
+                          }
+                        });
+                      },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.adminPrimary,
+                  foregroundColor: Colors.white,
+                ),
+                child: isValidating 
+                    ? const SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
+                    : const Text('Validate'),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildInfoRow(String label, String value) {
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 4),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          SizedBox(
+            width: 70,
+            child: Text(
+              '$label:',
+              style: AppTypography.labelSmall.copyWith(
+                color: AppColors.adminPrimary,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
+          Expanded(
+            child: Text(value, style: AppTypography.bodySmall),
+          ),
+        ],
+      ),
+    );
+  }
+
+  String _getFormattedAddress(Map<String, dynamic>? resident) {
+    if (resident == null || resident['houses'] == null) return 'N/A';
+    final house = resident['houses'];
+    final street = house['streets'];
+    if (street != null) {
+      return '${house['house_number']}, ${street['name']} ${street['type']}';
+    }
+    return house['house_number']?.toString() ?? 'N/A';
+  }
+
+  String _formatPaymentDate(Map<String, dynamic> data) {
+    // Check multiple possible date fields
+    final dateStr = data['created_at'] ?? data['paid_date'] ?? data['generated_at'];
+    if (dateStr == null) {
+      debugPrint('Payment validation date is null. Keys: ${data.keys.toList()}');
+      return 'N/A';
+    }
+    try {
+      return DateFormat('MMM dd, yyyy • hh:mm a').format(DateTime.parse(dateStr.toString()));
+    } catch (e) {
+      return dateStr.toString();
     }
   }
 }

@@ -59,3 +59,13 @@ inspect_*.dart
 replace_colors.*
 parse_errors.dart
 test_street_creation.dart
+
+# Environment variables
+.env
+
+# Logs and scratch scripts
+*.txt
+keys*
+pentest_*.py
+test_*.py
+modify*.py

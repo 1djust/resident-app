@@ -1,6 +1,6 @@
 import 'package:just_in/core/theme/theme_extension.dart';
 import 'package:flutter/material.dart';
-import 'package:mobile_scanner/mobile_scanner.dart';
+// import 'package:mobile_scanner/mobile_scanner.dart';
 import '../../../../core/theme/app_colors.dart';
 import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
@@ -15,15 +15,18 @@ class GuardScanScreen extends StatefulWidget {
 }
 
 class _GuardScanScreenState extends State<GuardScanScreen> {
-  final MobileScannerController _controller = MobileScannerController();
+  // final MobileScannerController _controller = MobileScannerController();
+  /*
   bool _isTorchOn = false;
+  */
 
   @override
   void dispose() {
-    _controller.dispose();
+    // _controller.dispose();
     super.dispose();
   }
 
+  /*
   void _onDetect(BarcodeCapture capture) {
     final List<Barcode> barcodes = capture.barcodes;
     for (final barcode in barcodes) {
@@ -64,6 +67,7 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
       }
     }
   }
+  */
 
   void _showScanSuccess(Map<String, dynamic> visitor) {
     showModalBottomSheet(
@@ -73,7 +77,7 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
       builder: (context) => _ScanSuccessSheet(
         visitor: visitor,
         onDismiss: () {
-          _controller.start();
+          // _controller.start();
         },
       ),
     );
@@ -85,6 +89,7 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
       backgroundColor: Colors.black,
       body: Stack(
         children: [
+          /*
           MobileScanner(controller: _controller, onDetect: _onDetect),
           // Overlay
           Container(
@@ -124,6 +129,7 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
               ),
             ),
           ),
+          */
           // Clear center for scanner (Visual trick, actual scanner is behind)
           // Actually, standard overlay is tricky without ColorFiltered.
           // For now, simple border is enough.
@@ -144,6 +150,7 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
                           // Since this is a tab, maybe just stop scanning?
                         },
                       ),
+                      /*
                       IconButton(
                         icon: Icon(
                           _isTorchOn ? Icons.flash_on : Icons.flash_off,
@@ -154,15 +161,18 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
                           setState(() => _isTorchOn = !_isTorchOn);
                         },
                       ),
+                      */
                     ],
                   ),
                 ),
                 const Spacer(),
+                /*
                 const Text(
                   'Align QR code within the frame',
                   style: TextStyle(color: Colors.white, fontSize: 16),
                 ),
                 const SizedBox(height: AppSpacing.xl),
+                */
                 Padding(
                   padding: const EdgeInsets.all(AppSpacing.lg),
                   child: AppButton(
@@ -195,6 +205,7 @@ class _GuardScanScreenState extends State<GuardScanScreen> {
   }
 }
 
+/*
 class _CornerMarker extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
@@ -210,6 +221,7 @@ class _CornerMarker extends StatelessWidget {
     );
   }
 }
+*/
 
 class _ScanSuccessSheet extends StatefulWidget {
   final Map<String, dynamic> visitor;

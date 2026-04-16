@@ -173,6 +173,10 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
                 }
               }
             },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.adminPrimary,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Save'),
           ),
         ],
@@ -254,6 +258,10 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
                 }
               }
             },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: AppColors.adminPrimary,
+              foregroundColor: Colors.white,
+            ),
             child: const Text('Save'),
           ),
         ],
@@ -400,6 +408,10 @@ class _AddressManagementScreenState extends State<AddressManagementScreen>
             const SizedBox(height: AppSpacing.md),
             ElevatedButton(
               onPressed: () => _tabController.animateTo(0),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: AppColors.adminPrimary,
+                foregroundColor: Colors.white,
+              ),
               child: const Text('Go to Streets'),
             ),
           ],

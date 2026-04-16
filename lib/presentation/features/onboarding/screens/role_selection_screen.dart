@@ -40,6 +40,15 @@ class _RoleSelectionScreenState extends State<RoleSelectionScreen> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      const SizedBox(height: AppSpacing.xl),
+                      FadeInDown(
+                        child: Image.asset(
+                          'assets/images/light_city.png',
+                          width: 80,
+                          height: 80,
+                          fit: BoxFit.contain,
+                        ),
+                      ),
                       const Spacer(),
                       FadeInDown(
                         child: Text(

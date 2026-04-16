@@ -64,7 +64,7 @@ The application supports three primary roles:
 
 4.  **Run the App**:
     ```bash
-    flutter run
+    flutter run --dart-define=SUPABASE_URL=YOUR_SUPABASE_URL --dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
     ```
 
 ---
@@ -112,9 +112,10 @@ Follow the prompts to create a new user or promote an existing one.
 - **Check Dependencies**: `flutter pub outdated`
 
 ### Building
-- **Build APK (Android)**: 
+- **Build APK (Android) with Supabase Credentials**: 
+  The app requires your Supabase credentials to be passed at build time.
   ```bash
-  flutter build apk --release
+  flutter build apk --release --dart-define=SUPABASE_URL=YOUR_SUPABASE_URL --dart-define=SUPABASE_ANON_KEY=YOUR_SUPABASE_ANON_KEY
   ```
   Output: `build/app/outputs/flutter-apk/app-release.apk`
 

@@ -84,6 +84,7 @@ class _CreateServiceRequestScreenState
         'reported_by': user.id,
         'status': 'pending',
         'priority': 'medium',
+        'type': 'resident_request',
         'request_date': DateTime.now().toIso8601String(),
       });
 

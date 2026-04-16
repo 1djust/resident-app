@@ -5,6 +5,7 @@ import '../../../../core/theme/app_spacing.dart';
 import '../../../../core/theme/app_typography.dart';
 import '../../../../widgets/loading/skeleton_loader.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import '../../../../core/services/supabase_service.dart';
 
 class IncidentsScreen extends StatefulWidget {
   const IncidentsScreen({super.key});
@@ -17,11 +18,54 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
   String _selectedSeverity = 'all';
   List<Map<String, dynamic>> _incidents = [];
   bool _isLoading = true;
+  RealtimeChannel? _incidentsChannel;
 
   @override
   void initState() {
     super.initState();
     _loadIncidents();
+    _setupRealtimeSubscription();
+  }
+
+  @override
+  void dispose() {
+    if (_incidentsChannel != null) {
+      Supabase.instance.client.removeChannel(_incidentsChannel!);
+    }
+    super.dispose();
+  }
+
+  void _setupRealtimeSubscription() {
+    debugPrint('[ADMIN] Setting up incidents realtime subscription...');
+    _incidentsChannel = Supabase.instance.client
+        .channel('admin_incidents_realtime')
+        .onPostgresChanges(
+          event: PostgresChangeEvent.all,
+          schema: 'public',
+          table: 'incidents',
+          callback: (payload) {
+            debugPrint('[ADMIN] INCIDENTS REALTIME: ${payload.eventType}');
+            if (mounted) {
+              if (payload.eventType == PostgresChangeEvent.insert) {
+                final newIncident = payload.newRecord;
+                final title = newIncident['title'] ?? 'New Incident';
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('ALERT: $title'),
+                    backgroundColor: AppColors.error,
+                    behavior: SnackBarBehavior.floating,
+                    duration: const Duration(seconds: 8),
+                  ),
+                );
+              }
+              _loadIncidents();
+            }
+          },
+        )
+      ..subscribe((status, error) {
+        debugPrint('[ADMIN] Incidents subscription status: $status');
+        if (error != null) debugPrint('[ADMIN] Incidents subscription error: $error');
+      });
   }
 
   Future<void> _loadIncidents() async {
@@ -33,7 +77,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
           .from('incidents')
           .select(
             '*, profiles:reported_by(full_name, email)',
-          ) // Fetch reporter details
+          )
           .order('created_at', ascending: false);
 
       final List<Map<String, dynamic>> data = List<Map<String, dynamic>>.from(
@@ -54,6 +98,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
             'severity': incident['severity'],
             'status': incident['status'],
             'reported_by': reporterName,
+            'reported_by_id': incident['reported_by'],
             'created_at': incident['created_at'],
           };
         }).toList();
@@ -62,7 +107,6 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
     } catch (e) {
       if (mounted) {
         setState(() => _isLoading = false);
-        // Fallback to empty or handled error state, but don't overwrite with mock data
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text('Error loading incidents: $e'),
@@ -160,34 +204,37 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                     onRefresh: _loadIncidents,
                     child: SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _buildKanbanColumn(
-                            'New',
-                            'new',
-                            AppColors.error,
-                            _getIncidentsByStatus('new'),
-                          ),
-                          _buildKanbanColumn(
-                            'Acknowledged',
-                            'acknowledged',
-                            AppColors.warning,
-                            _getIncidentsByStatus('acknowledged'),
-                          ),
-                          _buildKanbanColumn(
-                            'In Progress',
-                            'in_progress',
-                            AppColors.adminPrimary,
-                            _getIncidentsByStatus('in_progress'),
-                          ),
-                          _buildKanbanColumn(
-                            'Resolved',
-                            'resolved',
-                            AppColors.success,
-                            _getIncidentsByStatus('resolved'),
-                          ),
-                        ],
+                      child: SizedBox(
+                        height: MediaQuery.of(context).size.height * 0.65,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            _buildKanbanColumn(
+                              'New',
+                              'new',
+                              AppColors.error,
+                              _getIncidentsByStatus('new'),
+                            ),
+                            _buildKanbanColumn(
+                              'Acknowledged',
+                              'acknowledged',
+                              AppColors.warning,
+                              _getIncidentsByStatus('acknowledged'),
+                            ),
+                            _buildKanbanColumn(
+                              'In Progress',
+                              'in_progress',
+                              AppColors.adminPrimary,
+                              _getIncidentsByStatus('in_progress'),
+                            ),
+                            _buildKanbanColumn(
+                              'Resolved',
+                              'resolved',
+                              AppColors.success,
+                              _getIncidentsByStatus('resolved'),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -293,8 +340,14 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
 
           const SizedBox(height: AppSpacing.sm),
 
-          // Incident Cards
-          ...incidents.map((incident) => _buildIncidentCard(incident, status)),
+          // Incident Cards - scrollable list
+          Expanded(
+            child: ListView.builder(
+              itemCount: incidents.length,
+              itemBuilder: (context, index) =>
+                  _buildIncidentCard(incidents[index], status),
+            ),
+          ),
         ],
       ),
     );
@@ -403,61 +456,63 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
   }
 
   void _showIncidentDetail(Map<String, dynamic> incident) {
-    String currentStatus = incident['status'];
+    String currentStatus = incident['status'] ?? 'pending';
 
     showDialog(
       context: context,
       builder: (context) => StatefulBuilder(
         builder: (context, setState) {
           return AlertDialog(
-            title: Text(incident['title']),
-            content: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Severity: ${incident['severity'].toString().toUpperCase()}',
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Row(
-                  children: [
-                    const Text('Status: '),
-                    DropdownButton<String>(
-                      value: currentStatus,
-                      items: const [
-                        DropdownMenuItem(value: 'new', child: Text('New')),
-                        DropdownMenuItem(
-                          value: 'acknowledged',
-                          child: Text('Acknowledged'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'in_progress',
-                          child: Text('In Progress'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'resolved',
-                          child: Text('Resolved'),
-                        ),
-                        DropdownMenuItem(
-                          value: 'closed',
-                          child: Text('Closed'),
-                        ),
-                      ],
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => currentStatus = value);
-                        }
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: AppSpacing.xs),
-                Text('Description: ${incident['description']}'),
-                const SizedBox(height: AppSpacing.xs),
-                Text('Reported by: ${incident['reported_by']}'),
-                const SizedBox(height: AppSpacing.xs),
-                Text('Time: ${_formatTime(incident['created_at'])}'),
-              ],
+            title: Text(incident['title'] ?? 'No Title'),
+            content: SingleChildScrollView(
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Severity: ${incident['severity'].toString().toUpperCase()}',
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Row(
+                    children: [
+                      const Text('Status: '),
+                      DropdownButton<String>(
+                        value: currentStatus,
+                        items: const [
+                          DropdownMenuItem(value: 'new', child: Text('New')),
+                          DropdownMenuItem(
+                            value: 'acknowledged',
+                            child: Text('Acknowledged'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'in_progress',
+                            child: Text('In Progress'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'resolved',
+                            child: Text('Resolved'),
+                          ),
+                          DropdownMenuItem(
+                            value: 'closed',
+                            child: Text('Closed'),
+                          ),
+                        ],
+                        onChanged: (value) {
+                          if (value != null) {
+                            setState(() => currentStatus = value);
+                          }
+                        },
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text('Description: ${incident['description'] ?? 'No description'}'),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text('Reported by: ${incident['reported_by'] ?? 'Unknown'}'),
+                  const SizedBox(height: AppSpacing.xs),
+                  Text('Time: ${_formatTime(incident['created_at'])}'),
+                ],
+              ),
             ),
             actions: [
               TextButton(
@@ -469,6 +524,10 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                   _updateIncidentStatus(incident['id'], currentStatus);
                   Navigator.pop(context);
                 },
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: AppColors.adminPrimary,
+                  foregroundColor: Colors.white,
+                ),
                 child: const Text('Update Status'),
               ),
             ],
@@ -479,11 +538,12 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
   }
 
   Future<void> _updateIncidentStatus(String id, String newStatus) async {
-    // Optimistic update
     final index = _incidents.indexWhere((i) => i['id'] == id);
     if (index == -1) return;
 
     final oldStatus = _incidents[index]['status'];
+    final incidentTitle = _incidents[index]['title'] ?? 'Incident';
+    final reportedById = _incidents[index]['reported_by_id'] as String?;
 
     setState(() {
       _incidents[index]['status'] = newStatus;
@@ -496,6 +556,42 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
           .update({'status': newStatus})
           .eq('id', id);
 
+      // Notify the resident who reported this incident
+      if (reportedById != null) {
+        final statusLabel = newStatus.replaceAll('_', ' ').toUpperCase();
+        try {
+          await SupabaseService().createNotification(
+            title: 'SOS Update: $statusLabel',
+            message: 'Your emergency alert "$incidentTitle" has been updated to $statusLabel.',
+            userId: reportedById,
+            type: 'info',
+          ).timeout(const Duration(seconds: 5));
+          debugPrint('[ADMIN] ✅ Resident notification sent');
+        } catch (notifErr) {
+          debugPrint('[ADMIN] ❌ Resident notification failed: $notifErr');
+        }
+
+        // Also notify all on-duty guards
+        try {
+          final guards = await supabase
+              .from('profiles')
+              .select('id')
+              .eq('role', 'guard');
+          final guardList = List<Map<String, dynamic>>.from(guards);
+          for (final guard in guardList) {
+            await SupabaseService().createNotification(
+              title: 'SOS Update: $statusLabel',
+              message: 'Emergency alert "$incidentTitle" has been updated to $statusLabel by Admin.',
+              userId: guard['id'] as String,
+              type: 'alert',
+            ).timeout(const Duration(seconds: 5));
+          }
+          debugPrint('[ADMIN] ✅ Guard notifications sent to ${guardList.length} guards');
+        } catch (guardErr) {
+          debugPrint('[ADMIN] ❌ Guard notifications failed: $guardErr');
+        }
+      }
+
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(
@@ -505,7 +601,6 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
         );
       }
     } catch (e) {
-      // Revert
       setState(() {
         _incidents[index]['status'] = oldStatus;
       });
@@ -637,10 +732,7 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
                               'description': descriptionController.text,
                               'severity': selectedSeverity,
                               'status': 'new',
-                              'created_at': DateTime.now().toIso8601String(),
-                              // reported_by is handled by RLS or default trigger if set,
-                              // but schema says 'reported_by uuid references profiles(id)'.
-                              // We should include it if we are authenticated.
+                              'created_at': DateTime.now().toUtc().toIso8601String(),
                               'reported_by':
                                   Supabase.instance.client.auth.currentUser?.id,
                             };
@@ -682,11 +774,14 @@ class _IncidentsScreenState extends State<IncidentsScreen> {
     }
   }
 
-  String _formatTime(String dateStr) {
+  String _formatTime(String? dateStr) {
+    if (dateStr == null) return 'N/A';
     try {
-      final date = DateTime.parse(dateStr);
-      final now = DateTime.now();
-      final diff = now.difference(date);
+      final date = DateTime.tryParse(dateStr);
+      if (date == null) return dateStr;
+      final now = DateTime.now().toUtc();
+      final utcDate = date.isUtc ? date : date.toUtc();
+      final diff = now.difference(utcDate);
 
       if (diff.inMinutes < 60) {
         return '${diff.inMinutes}m ago';

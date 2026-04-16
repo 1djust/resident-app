@@ -69,6 +69,28 @@ class _PendingApprovalScreenState extends State<PendingApprovalScreen> {
   }
 
   Future<void> _signOut() async {
+    final bool? confirm = await showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        return AlertDialog(
+          title: const Text('Sign Out'),
+          content: const Text('Are you sure you want to leave the application?'),
+          actions: <Widget>[
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(false),
+              child: const Text('Cancel'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.of(context).pop(true),
+              child: const Text('Sign Out', style: TextStyle(color: AppColors.error)),
+            ),
+          ],
+        );
+      },
+    );
+
+    if (confirm != true) return;
+
     await SupabaseService().client.auth.signOut();
     if (mounted) {
       Navigator.of(context).pushAndRemoveUntil(
